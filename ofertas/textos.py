@@ -63,8 +63,8 @@ def _corpo_minimo(o: Oferta, html: bool) -> list[str]:
         l = f"💶 {b(preco_pt(o.preco))}"
         if o.preco_original and o.preco_original > o.preco:
             l += f"  <s>{preco_pt(o.preco_original)}</s>" if html else f"  (antes {preco_pt(o.preco_original)})"
-        if o.desconto:
-            l += f" · -{o.desconto}%"
+        if (o.desconto or 0) >= 50:
+            l += f" · 🔴 -{o.desconto}%"
         linhas.append(l)
     elif o.desconto:
         linhas.append(f"💥 {b(f'-{o.desconto}%')}")
@@ -77,8 +77,8 @@ def _corpo_dibbs(o: Oferta, html: bool) -> list[str]:
     b = (lambda x: f"<b>{x}</b>") if html else (lambda x: x)
     titulo = escape(o.titulo[:160]) if html else o.titulo[:160]
     topo = []
-    if o.desconto:
-        topo.append(f"-{o.desconto}%")
+    if (o.desconto or 0) >= 50:
+        topo.append(f"🔴 -{o.desconto}%")
     if o.preco:
         p = preco_pt(o.preco)
         if o.preco_original and o.preco_original > o.preco:

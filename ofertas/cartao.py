@@ -339,13 +339,23 @@ def _pechincha(o: Oferta) -> Image.Image:
         wa = d.textlength(antes, font=fa)
         d.line((xr - wa - 4, yb - 22, xr + 4, yb - 22), fill=VERMELHO, width=6)
         xr -= wa + 24
-    if o.desconto and o.preco:
+    if (o.desconto or 0) >= DESCONTO_DESTAQUE:
+        # só os descontos grandes levam a percentagem: em grande, a vermelho, no canto de cima
         tag = f"-{o.desconto}%"
-        ft = _fonte(60)
-        wt = d.textlength(tag, font=ft) + 36
-        d.rounded_rectangle((xr - wt, yb - 64, xr, yb + 6), radius=16, fill=VERMELHO)
-        d.text((xr - wt / 2, yb - 29), tag, font=ft, fill=BRANCO, anchor="mm")
+        ft = _fonte(150)
+        wt = int(d.textlength(tag, font=ft)) + 80
+        ht = 200
+        selo = Image.new("RGBA", (wt + 40, ht + 40), (0, 0, 0, 0))
+        sd = ImageDraw.Draw(selo)
+        sd.rounded_rectangle((20, 24, wt + 20, ht + 24), radius=40, fill=(120, 10, 10, 120))   # sombra
+        sd.rounded_rectangle((14, 14, wt + 14, ht + 14), radius=40, fill=VERMELHO + (255,))
+        sd.text((14 + wt / 2, 14 + ht / 2 + 4), tag, font=ft, fill=BRANCO, anchor="mm")
+        selo = selo.rotate(6, expand=True, resample=Image.BICUBIC)
+        img.paste(selo, (24, 24), selo)
     return img
+
+
+DESCONTO_DESTAQUE = 50   # a partir daqui a % aparece (grande e a vermelho); abaixo não aparece
 
 
 ESTILOS = {"pechincha": _pechincha, "escuro": _escuro, "claro": _claro, "amarelo": _amarelo}
