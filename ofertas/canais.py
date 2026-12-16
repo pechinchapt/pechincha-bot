@@ -178,6 +178,10 @@ async def _nova_mensagem(evento):
         links += [u for u in motor.extrair_urls(texto) if u not in links]
         amz = [u for u in links if amazon.e_link(u)]
         if not amz:
+            from urllib.parse import urlparse
+            dominios = sorted({urlparse(u).netloc for u in links})[:4]
+            log.info("Canal %s: sem link Amazon (links: %s) %s", getattr(evento.chat, "title", evento.chat_id),
+                     ", ".join(dominios) or "nenhum", (texto or "").replace("\n", " ")[:60])
             return
         _estado["vistas"] += 1
         if _publicadas_ultima_hora() >= config.canais_max_hora:

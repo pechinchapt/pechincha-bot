@@ -235,6 +235,18 @@ class _Handler(BaseHTTPRequestHandler):
             self.wfile.write(dados)
         elif self.path == "/api/estado":
             self._json(estado())
+        elif self.path.startswith("/api/registo"):
+            # últimas linhas do registo (log), só da leitura de canais/publicação — para diagnóstico
+            from .config import BASE_DIR
+            f = BASE_DIR / "data" / "bot.log"
+            linhas = []
+            if f.exists():
+                with open(f, "rb") as h:
+                    h.seek(max(0, f.stat().st_size - 400_000))
+                    txt = h.read().decode("utf-8", "replace").splitlines()
+                chaves = ("ofertas.canais", "ofertas.motor", "ofertas.publicador", "ofertas.ocr", "ERROR", "WARNING")
+                linhas = [l for l in txt if any(k in l for k in chaves) and "apscheduler" not in l][-300:]
+            self._json({"linhas": linhas})
         elif self.path == "/api/diagnostico":
             self._json(_correr(motor.diagnostico))
         elif self.path.startswith("/api/previa/"):

@@ -115,9 +115,11 @@ def _corpo_completo(o: Oferta, html: bool) -> list[str]:
 
 
 def _rodape(o: Oferta) -> str:
-    coisa = "Preço" if o.preco else "Desconto"
-    aviso = AVISO if o.plataforma == "amazon" else "Link de afiliado: posso receber comissão."
-    return f"{coisa} visto a {_quando(o)} e sujeito a alterações. {aviso} #publicidade"
+    """Rodapé curto ("mínimo seguro"): #publicidade + aviso de afiliado + hora do preço."""
+    v = o.visto_em or agora()
+    loja = "Afiliado Amazon" if o.plataforma == "amazon" else "Link de afiliado"
+    coisa = "preço" if o.preco else "desconto"
+    return f"#publicidade · {loja} · {coisa} às {v.strftime('%H:%M')}"
 
 
 def telegram(o: Oferta) -> str:
@@ -165,7 +167,7 @@ def top10(itens: list[dict], rede: str = "telegram") -> str:
             linhas.append(f"{medalhas[i]} {titulo}{pct}{preco}")
     linhas += ["", "Os preços mudam ao longo do dia — confirma antes de comprar."]
     if html:
-        linhas.append(f"<i>{escape(AVISO)} #publicidade</i>")
+        linhas.append("<i>#publicidade · Afiliado Amazon</i>")
     else:
-        linhas += [f"Links no Telegram: {config.link_canal}", f"{AVISO} #publicidade"]
+        linhas += [f"Links no Telegram: {config.link_canal}", "#publicidade · Afiliado Amazon"]
     return "\n".join(linhas)[:4000]
