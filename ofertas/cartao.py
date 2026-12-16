@@ -232,7 +232,44 @@ def _sem_faixa_de_outro_canal(foto: Image.Image) -> Image.Image:
     quentes = sum(1 for r, g, b in px if r > 200 and g < 150 and b < 110)
     if quentes > len(px) * .4:
         return foto.crop((0, 0, w, int(h * .70)))
-    return foto
+    return _sem_faixa_generica(foto)
+
+
+def _sem_faixa_generica(foto: Image.Image) -> Image.Image:
+    """Outros canais (Ainanas, Bilbicos…) põem em baixo uma faixa com o logótipo deles e uma pílula de preço
+    colorida. Procura essa pílula na metade de baixo e corta pela faixa branca que fica por cima dela."""
+    w, h = foto.size
+    N = 100
+    peq = foto.convert("RGB").resize((N, N))
+    px = peq.load()
+
+    def linha(y):
+        vals, cor = [], 0
+        for x in range(15, 85):
+            r, g, b = px[x, y]
+            vals.append((r + g + b) / 3)
+            mx, mn = max(r, g, b), min(r, g, b)
+            if mx > 80 and (mx - mn) / mx > 0.45:
+                cor += 1
+        m = sum(vals) / len(vals)
+        dp = (sum((v - m) ** 2 for v in vals) / len(vals)) ** .5
+        return m, dp, cor / len(vals)
+
+    stats = [linha(y) for y in range(N)]
+    r0 = next((y for y in range(45, N - 1) if stats[y][2] >= .25 and stats[y + 1][2] >= .2), None)
+    if r0 is None:
+        return foto
+    corte = None
+    for y in range(r0 - 1, max(30, r0 - 40), -1):
+        m, dp, _ = stats[y]
+        if m >= 249 and dp <= 4:
+            corte = y + 1
+            break
+    if corte is None:
+        return foto          # sem faixa branca clara a separar: na dúvida não corta (pode ser o próprio produto)
+    if corte < 40:
+        return foto
+    return foto.crop((0, 0, w, int(h * corte / N)))
 
 
 def _pechincha(o: Oferta) -> Image.Image:
