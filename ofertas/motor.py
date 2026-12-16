@@ -366,7 +366,7 @@ def _melhores_de_hoje(n: int, excluir: set[str] = frozenset()) -> list[dict]:
 def _oferta_de(p: dict) -> Oferta:
     pl, _, idp = p["uid"].partition(":")
     o = Oferta(plataforma=pl, id_produto=idp, titulo=p["titulo"], url_afiliado=p["url"],
-               preco=p["preco"], desconto_pct=p["desconto"], visto_em=agora())
+               preco=p["preco"], desconto_pct=p["desconto"], visto_em=agora(), origem=p.get("origem") or "auto")
     caminho = db._IMGS / f"{p['uid'].replace(':', '_')}.jpg"
     if caminho.exists():
         o.imagem_bytes = caminho.read_bytes()

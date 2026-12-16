@@ -38,7 +38,23 @@ def _fonte(tamanho: int, bold: bool = True) -> ImageFont.FreeTypeFont:
     return ImageFont.load_default(tamanho)
 
 
+# Canais com um modelo de imagem fixo: fração de cima que é só o produto (o resto é a faixa deles com logótipo/preço)
+CORTE_POR_CANAL = {"ainanas": 0.67}
+
+
 def _foto(o: Oferta) -> Image.Image | None:
+    f = _foto_bruta(o)
+    if f is None:
+        return None
+    origem = (getattr(o, "origem", "") or "").lower()
+    for nome, frac in CORTE_POR_CANAL.items():
+        if nome in origem:
+            w, h = f.size
+            return f.crop((0, 0, w, int(h * frac)))
+    return _sem_faixa_de_outro_canal(f)
+
+
+def _foto_bruta(o: Oferta) -> Image.Image | None:
     dados = o.imagem_bytes
     if not dados and o.imagem:
         try:
@@ -279,7 +295,6 @@ def _pechincha(o: Oferta) -> Image.Image:
     foto = _foto(o)
     topo = int(LADO * .76)
     if foto:
-        foto = _sem_faixa_de_outro_canal(foto)
         foto = ImageOps.contain(foto, (LADO - 60, topo - 40), Image.LANCZOS)
         img.paste(foto, ((LADO - foto.width) // 2, 20 + (topo - 40 - foto.height) // 2))
     else:
@@ -405,7 +420,6 @@ def foto_produto(o: Oferta, lado: int = 480) -> bytes | None:
     foto = _foto(o)
     if not foto:
         return None
-    foto = _sem_faixa_de_outro_canal(foto)
     img = Image.new("RGB", (lado, lado), BRANCO)
     f = ImageOps.contain(foto, (lado - 30, lado - 30), Image.LANCZOS)
     img.paste(f, ((lado - f.width) // 2, (lado - f.height) // 2))
