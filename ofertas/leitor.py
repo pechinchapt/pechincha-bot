@@ -70,6 +70,10 @@ def _titulo_com_marca(linha: str) -> str:
     return _limpar_titulo(linha)
 
 
+_RE_SUBSCRICAO = re.compile(r"(?i)subscre\w*\s+e\s+poup|subscri[çc][ãa]o|subscribe\s*(&|and|e)\s*save|"
+                            r"suscr[ií]bete|programe?\s+e\s+poupe|com\s+subscri|s&s\b|🔁")
+
+
 def ler(texto: str) -> dict:
     texto = texto or ""
     linhas = [l for l in texto.splitlines() if l.strip()]
@@ -104,6 +108,8 @@ def ler(texto: str) -> dict:
     m_pct = _RE_PCT.search(texto)
     m_cup = _RE_CUPAO.search(texto)
     extras = []
+    if _RE_SUBSCRICAO.search(texto):
+        extras.append("🔁 Preço com «Subscreve e Poupa» — podes cancelar a subscrição logo a seguir à compra")
     for loja, v in comparacao[:2]:
         extras.append(f"🏪 Na {loja}: {preco_pt(v)}")
     if re.search(r"(?i)envio\s+gr[áa]tis|env[íi]o\s+gratis", texto):
