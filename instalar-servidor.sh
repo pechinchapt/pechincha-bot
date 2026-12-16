@@ -10,6 +10,10 @@ export DEBIAN_FRONTEND=noninteractive
 apt-get update -qq
 apt-get install -y -qq git python3-venv python3-pip tesseract-ocr fonts-dejavu-core tzdata ufw caddy >/dev/null
 timedatectl set-timezone Europe/Lisbon || true
+# memória extra (swap) para servidores pequenos de 1-2 GB
+if [ ! -f /swapfile ] && [ "$(free -m | awk '/Mem:/{print $2}')" -lt 3000 ]; then
+  fallocate -l 2G /swapfile && chmod 600 /swapfile && mkswap /swapfile >/dev/null && swapon /swapfile && echo '/swapfile none swap sw 0 0' >> /etc/fstab || true
+fi
 id pechincha >/dev/null 2>&1 || useradd -r -m -s /bin/bash pechincha
 echo "== 2/5 A descarregar o programa ($REPO) =="
 if [ -d "$DEST/.git" ]; then git -C "$DEST" pull -q; else git clone -q "https://github.com/$REPO.git" "$DEST"; fi
