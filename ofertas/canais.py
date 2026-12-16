@@ -169,6 +169,28 @@ def _publicadas_ultima_hora() -> int:
     return n
 
 
+_IGNORAR = ("t.me", "telegram.me", "instagram.com", "facebook.com", "whatsapp.com", "chat.whatsapp", "youtube.com", "tiktok.com")
+
+
+def _links_que_levam_a_amazon(links: list[str]) -> list[str]:
+    """Muitos canais usam links próprios (ex.: site.pt/go/123) que redirecionam para a Amazon.
+    Segue os redirecionamentos (só cabeçalhos, sem abrir páginas) e devolve os que acabam na amazon.es."""
+    out = []
+    for u in links:
+        if any(d in u for d in _IGNORAR):
+            continue
+        try:
+            final = amazon.expandir(u, saltos=6)
+        except Exception:
+            continue
+        if "amazon.es" in final and amazon.asin_de(final):
+            out.append(final)
+            break
+        if len(out) == 0 and links.index(u) >= 2:
+            break
+    return out
+
+
 async def _nova_mensagem(evento):
     try:
         if not config.canais_ativo or evento.chat_id not in config.canais_seguir:
@@ -177,6 +199,8 @@ async def _nova_mensagem(evento):
         texto, links = _texto_e_links(msg)
         links += [u for u in motor.extrair_urls(texto) if u not in links]
         amz = [u for u in links if amazon.e_link(u)]
+        if not amz:
+            amz = await asyncio.to_thread(_links_que_levam_a_amazon, links)
         if not amz:
             from urllib.parse import urlparse
             dominios = sorted({urlparse(u).netloc for u in links})[:4]
