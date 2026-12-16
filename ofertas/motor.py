@@ -455,8 +455,7 @@ BOAS_VINDAS = (
     "✅ Só descontos reais, com o preço e a hora em que foi visto\n"
     "⚡ As promoções acabam depressa — ativa as notificações 🔔\n"
     "🏆 Todas as noites: Top 10 do dia\n\n"
-    "📢 Partilha o canal com quem gosta de poupar: {link}\n\n"
-    "<i>Alguns links são de afiliado: se comprares, recebemos uma pequena comissão sem pagares mais por isso.</i>"
+    "📢 Partilha o canal com quem gosta de poupar: {link}"
 )
 
 
