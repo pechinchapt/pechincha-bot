@@ -22,6 +22,7 @@ import requests
 from . import canais, cartao, db, marketing, motor, redes, textos
 from . import site as site_web
 from . import servidor
+from . import subscricoes
 from . import convites
 from .config import DATA_DIR, agora, config, gravar_env
 
@@ -140,6 +141,7 @@ def estado() -> dict:
         "redes": redes.ultimo(),
         "site": site_web.estado(),
         "servidor": servidor.resumo(),
+        "subscricoes": subscricoes.estado(),
         "convites": convites.estado(),
         "healthcheck": bool(config.healthcheck_url),
         "marketing": marketing.estado(),
@@ -324,6 +326,12 @@ class _Handler(BaseHTTPRequestHandler):
             if not _BOT:
                 raise RuntimeError("o bot do Telegram está desligado")
             return {"mensagem": _correr(lambda bot: motor.top10(bot, forcar=True))}
+        if caminho == "/api/subs":
+            return subscricoes.guardar(d)
+        if partes[:2] == ["api", "subs"] and len(partes) == 4:
+            if partes[3] == "apagar":
+                return subscricoes.apagar(partes[2])
+            return subscricoes.mudar_estado(partes[2], partes[3])
         if caminho == "/api/notas":
             return {"id": db.nova_nota(str(d.get("texto", "")).strip()[:500])}
         if partes[:2] == ["api", "notas"] and len(partes) == 4 and partes[3] == "feita":

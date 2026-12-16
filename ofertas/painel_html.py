@@ -20,6 +20,8 @@ nav .cnt{margin-left:auto;background:var(--am);color:#111;border-radius:10px;pad
 main{padding:26px 30px;max-width:1150px}
 h1{font-size:22px;margin:0 0 4px}h2{font-size:15px;margin:0 0 12px}.sub{color:var(--mu);margin:0 0 20px}
 .grid{display:grid;gap:14px}.g4{grid-template-columns:repeat(4,1fr)}.g2{grid-template-columns:1fr 1fr}
+.subc{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap}.subc .info{flex:1;min-width:220px}.subc .preco{font-size:22px;font-weight:800;white-space:nowrap}.subc .acoes{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.subc.cancelada{opacity:.5}.g3s{grid-template-columns:repeat(3,1fr)}.g2f{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px}@media(max-width:700px){.g3s,.g2f{grid-template-columns:1fr}}
 .card{background:var(--pn);border:1px solid var(--ln);border-radius:14px;padding:16px}
 .kpi .n{font-size:28px;font-weight:800}.kpi .l{color:var(--mu);font-size:12px}
 .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
@@ -73,6 +75,7 @@ nav .cnt.alerta{background:var(--vm);color:#fff}
   <button data-s="notas">📝 Notas</button>
   <div class="grp">Configuração</div>
   <button data-s="integracoes">🔌 Integrações <span class="cnt alerta" id="nInt" style="display:none"></span></button>
+  <button data-s="subs">💳 Subscrições</button>
   <button data-s="definicoes">⚙️ Definições</button>
   <button data-s="diagnostico">🩺 Diagnóstico</button>
   <div class="estado" style="display:none"><div><span class="dot" id="dBot"></span><span id="tBot">Bot</span></div><div style="margin-top:6px" id="tPausa"></div></div>
@@ -303,6 +306,25 @@ https://amzn.eu/d/abc Fritadeira de ar 5,5L -34% cupão PROMO5"></textarea>
   <div id="lNotas" style="margin-top:12px"></div></div>
 </section>
 
+<section class="sec" id="s-subs">
+  <h1>Subscrições e custos</h1><p class="sub">Tudo o que o negócio paga, quanto e onde cancelar. O botão "Cancelar" abre a página do serviço com as instruções — o cancelamento é feito lá por ti.</p>
+  <div class="grid g3s">
+    <div class="card kpi"><div class="n" id="subMes">–</div><div class="l">por mês (subscrições ativas)</div></div>
+    <div class="card kpi"><div class="n" id="subAno">–</div><div class="l">por ano</div></div>
+    <div class="card kpi"><div class="n" id="subUni">–</div><div class="l">pagamentos únicos (anúncios, etc.)</div></div>
+  </div>
+  <div id="lSubs" style="margin-top:14px;display:flex;flex-direction:column;gap:10px"></div>
+  <div class="card" style="margin-top:14px"><h2 id="subFormTit">➕ Juntar subscrição</h2>
+    <input type="hidden" id="subId">
+    <div class="g2f"><div><label>Nome</label><input id="subNome" placeholder="Ex.: Canva Pro"></div><div><label>Para que serve</label><input id="subPara" placeholder="Ex.: criativos dos anúncios"></div>
+    <div><label>Preço (€)</label><input id="subPreco" type="number" step="0.01" min="0"></div><div><label>Ciclo</label><select id="subCiclo"><option value="mes">por mês</option><option value="ano">por ano</option><option value="unico">pagamento único</option><option value="gratis">grátis</option></select></div>
+    <div><label>Começa a</label><input id="subIni" type="date"></div><div><label>Estado</label><select id="subEst"><option value="ativa">ativa</option><option value="planeada">planeada</option><option value="cancelada">cancelada</option></select></div>
+    <div><label>Link para gerir</label><input id="subGerir" placeholder="https://…"></div><div><label>Link para cancelar</label><input id="subCanc" placeholder="https://…"></div></div>
+    <label>Como cancelar (nota)</label><input id="subComo" placeholder="Ex.: Definições → Faturação → Cancelar plano">
+    <div class="row" style="margin-top:10px"><button class="btn p" onclick="guardarSub()">Guardar</button><button class="btn" onclick="limparSub()">Limpar</button></div>
+  </div>
+</section>
+
 <section class="sec" id="s-diagnostico">
   <h1>Diagnóstico</h1><p class="sub">Se alguma coisa não está a sair, começa aqui.</p>
   <div class="row" style="margin-bottom:12px"><button class="btn p" onclick="diagnostico()">Verificar agora</button><button class="btn" onclick="if(confirm('Reiniciar o bot?'))acao('/api/reiniciar',{},'A reiniciar…')">Reiniciar o bot</button></div>
@@ -365,6 +387,7 @@ function render(){
   renderSite();
   renderInicio();
   renderServidor();
+  renderSubs();
   renderConvites();
   preencher();
 }
@@ -472,6 +495,22 @@ function renderInicio(){const c=E.canais||{},S=E.site||{},R=E.redes||{};const pe
   fecharLigados()}
 function dentroHorario(){const h=E.ajustes.horario_ativo;if(!h)return true;const m=h.match(/(\d+):(\d+)-(\d+):(\d+)/);if(!m)return true;const t=+E.agora.slice(11,13)*60+ +E.agora.slice(14,16),a=+m[1]*60+ +m[2],b=+m[3]*60+ +m[4];return a<=b?(t>=a&&t<b):(t>=a||t<b)}
 
+function renderSubs(){const S=E.subscricoes;if(!S)return;$('subMes').textContent=eur(S.por_mes);$('subAno').textContent=eur(S.por_ano);$('subUni').textContent=eur(S.unicos);
+  const tagE={ativa:'<span class="tag ok">ativa</span>',planeada:'<span class="tag am">planeada</span>',cancelada:'<span class="tag no">cancelada</span>'};
+  const dt=d=>d?d.slice(8,10)+'/'+d.slice(5,7)+'/'+d.slice(0,4):'';
+  $('lSubs').innerHTML=S.itens.map(s=>`<div class="card subc ${esc(s.estado)}"><div class="info"><div style="font-weight:700">${esc(s.nome)} ${tagE[s.estado]||''}</div>
+   <div class="mu small">${esc(s.para||'')}</div><div class="small" style="margin-top:4px">Desde ${dt(s.inicio)}${s.fim?' · até '+dt(s.fim):''}${s.proximo&&s.estado!=='cancelada'?' · próxima cobrança: '+dt(s.proximo):''}</div>
+   ${s.como?`<div class="small mu" style="margin-top:4px">ℹ️ ${esc(s.como)}</div>`:''}</div>
+   <div style="text-align:right"><div class="preco">${s.ciclo==='gratis'?'Grátis':eur(s.preco)}</div><div class="mu small">${esc(s.ciclo_txt)}</div></div>
+   <div class="acoes" style="width:100%">${s.gerir?`<a class="btn" href="${esc(s.gerir)}" target="_blank" rel="noopener">Gerir ↗</a>`:''}
+   ${s.estado!=='cancelada'&&s.cancelar?`<button class="btn d" onclick="cancelarSub('${s.id}')">Cancelar ↗</button>`:''}
+   ${s.estado!=='cancelada'?`<button class="btn" onclick="if(confirm('Marcar como cancelada? (só muda a app — não cancela no serviço)'))acao('/api/subs/${s.id}/cancelada',{},'Marcada como cancelada')">Marcar cancelada</button>`:`<button class="btn" onclick="acao('/api/subs/${s.id}/ativa',{},'Reativada')">Reativar</button>`}
+   <button class="btn" onclick="editarSub('${s.id}')">Editar</button><button class="btn d" onclick="if(confirm('Apagar da lista?'))acao('/api/subs/${s.id}/apagar',{},'Apagada')">🗑</button></div></div>`).join('')}
+function cancelarSub(id){const s=E.subscricoes.itens.find(x=>x.id===id);if(!s)return;
+  if(confirm(`Vou abrir a página para cancelar "${s.nome}".\n\nComo fazer: ${s.como||'segue os passos na página.'}\n\nDepois de cancelares lá, carrega em "Marcar cancelada".`))window.open(s.cancelar,'_blank','noopener')}
+function editarSub(id){const s=E.subscricoes.itens.find(x=>x.id===id);if(!s)return;$('subFormTit').textContent='✏️ Editar: '+s.nome;$('subId').value=s.id;$('subNome').value=s.nome||'';$('subPara').value=s.para||'';$('subPreco').value=s.preco??'';$('subCiclo').value=s.ciclo||'mes';$('subIni').value=s.inicio||'';$('subEst').value=s.estado||'ativa';$('subGerir').value=s.gerir||'';$('subCanc').value=s.cancelar||'';$('subComo').value=s.como||'';$('subNome').scrollIntoView({behavior:'smooth',block:'center'})}
+function limparSub(){$('subFormTit').textContent='➕ Juntar subscrição';['subId','subNome','subPara','subPreco','subIni','subGerir','subCanc','subComo'].forEach(i=>$(i).value='');$('subCiclo').value='mes';$('subEst').value='ativa'}
+async function guardarSub(){const d={nome:$('subNome').value.trim(),para:$('subPara').value.trim(),preco:$('subPreco').value||0,ciclo:$('subCiclo').value,inicio:$('subIni').value,estado:$('subEst').value,gerir:$('subGerir').value.trim(),cancelar:$('subCanc').value.trim(),como:$('subComo').value.trim()};if($('subId').value)d.id=$('subId').value;await acao('/api/subs',d,'Guardado ✅');limparSub()}
 function renderServidor(){const v=E.servidor||{};$('iSrv').innerHTML=v.no_servidor?'<span class="tag ok">estás no servidor</span>':'<span class="tag">no PC</span>'}
 async function srvCodigo(){try{toast('A enviar o código…');const j=await api('/api/codigo/github',{});$('srvCmd').style.display='block';$('srvCmd').textContent=j.comando;toast(`✅ ${j.ficheiros} ficheiros em ${j.repo}. Copia o comando.`,9000)}catch(e){toast('❌ '+e.message,8000)}}
 async function srvImportar(){const f=$('srvZip').files[0];if(!f){toast('Escolhe o .zip exportado no PC');return}if(!confirm('Importar estes dados e reiniciar o bot? As chaves atuais deste painel são substituídas.'))return;
