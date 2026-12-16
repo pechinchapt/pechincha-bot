@@ -456,8 +456,7 @@ BOAS_VINDAS = (
     "⚡ As promoções acabam depressa — ativa as notificações 🔔\n"
     "🏆 Todas as noites: Top 10 do dia\n\n"
     "📢 Partilha o canal com quem gosta de poupar: {link}\n\n"
-    "<i>Alguns links são de afiliado: se comprares, recebemos uma pequena comissão sem pagares mais por isso. "
-    "Enquanto Afiliado da Amazon, recebo comissões por compras qualificadas.</i>"
+    "<i>Alguns links são de afiliado: se comprares, recebemos uma pequena comissão sem pagares mais por isso.</i>"
 )
 
 
