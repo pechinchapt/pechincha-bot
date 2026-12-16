@@ -370,6 +370,10 @@ class _Handler(BaseHTTPRequestHandler):
                 n = _correr(convites.criar_recomendados)
                 return {"mensagem": f"{n} links criados" if n else "Os links recomendados já existem"}
             return _correr(lambda bot: convites.criar(bot, str(d.get("nome", ""))))
+        if caminho == "/api/atualizar-programa":
+            r = servidor.atualizar_programa()
+            _reiniciar_em(2)
+            return r
         if caminho == "/api/codigo/github":
             return servidor.enviar_codigo()
         if caminho == "/api/importar":

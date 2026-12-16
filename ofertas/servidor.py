@@ -11,6 +11,7 @@ No servidor (depois do instalar-servidor.sh):
 import base64
 import io
 import json
+import os
 import zipfile
 
 import requests
@@ -117,3 +118,24 @@ def resumo() -> dict:
     import os
     return {"github": bool(config.github_token),
             "no_servidor": os.getenv("PECHINCHA_SERVIDOR") == "1" or config.painel_host != "127.0.0.1"}
+
+
+def atualizar_programa() -> dict:
+    """No servidor: vai buscar a versão mais recente ao GitHub (git pull) e instala o que faltar.
+    Depois o painel reinicia o bot (o serviço systemd volta a arrancá-lo sozinho)."""
+    import subprocess
+    import sys
+    from pathlib import Path
+    if os.getenv("PECHINCHA_SERVIDOR") != "1":
+        raise RuntimeError("isto só funciona no servidor — no PC as atualizações chegam pelo Claude")
+    raiz = Path(__file__).resolve().parent.parent
+    r = subprocess.run(["git", "-C", str(raiz), "pull", "-q", "--ff-only"], capture_output=True, text=True, timeout=120)
+    if r.returncode != 0:
+        raise RuntimeError("git pull falhou: " + (r.stderr or r.stdout)[-300:])
+    p = subprocess.run([sys.executable, "-m", "pip", "install", "-q", "-r", str(raiz / "requirements.txt")],
+                       capture_output=True, text=True, timeout=600)
+    if p.returncode != 0:
+        raise RuntimeError("instalação de pacotes falhou: " + p.stderr[-300:])
+    v = subprocess.run(["git", "-C", str(raiz), "log", "-1", "--format=%cd", "--date=format:%d/%m %H:%M"],
+                       capture_output=True, text=True).stdout.strip()
+    return {"ok": True, "mensagem": f"Programa atualizado (versão de {v}). A reiniciar…"}
