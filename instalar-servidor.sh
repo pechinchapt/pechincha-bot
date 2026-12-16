@@ -16,7 +16,7 @@ if [ ! -f /swapfile ] && [ "$(free -m | awk '/Mem:/{print $2}')" -lt 3000 ]; the
 fi
 id pechincha >/dev/null 2>&1 || useradd -r -m -s /bin/bash pechincha
 echo "== 2/5 A descarregar o programa ($REPO) =="
-if [ -d "$DEST/.git" ]; then git -C "$DEST" pull -q; else git clone -q "https://github.com/$REPO.git" "$DEST"; fi
+if [ -d "$DEST/.git" ]; then sudo -u pechincha git -C "$DEST" pull -q --ff-only || git -c safe.directory="$DEST" -C "$DEST" pull -q; else git clone -q "https://github.com/$REPO.git" "$DEST"; fi
 chown -R pechincha:pechincha "$DEST"
 cd "$DEST"
 echo "== 3/5 A preparar o Python =="
