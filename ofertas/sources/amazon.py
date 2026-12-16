@@ -46,7 +46,12 @@ def expandir(url: str, saltos: int = 4) -> str:
         if not any(c in url for c in _CURTOS) and _RE_ASIN.search(url):
             return url
         try:
-            r = requests.head(url, allow_redirects=False, timeout=15)
+            r = requests.head(url, allow_redirects=False, timeout=15,
+                              headers={"User-Agent": "Mozilla/5.0 (compatible; PechinchaBot/1.0)"})
+            if r.status_code in (403, 405) and not any(c in url for c in _CURTOS):
+                r = requests.get(url, allow_redirects=False, timeout=15, stream=True,
+                                 headers={"User-Agent": "Mozilla/5.0 (compatible; PechinchaBot/1.0)"})
+                r.close()
         except requests.RequestException as e:
             raise RuntimeError(f"não consegui abrir o link curto ({e})") from e
         destino = r.headers.get("Location")
