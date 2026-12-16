@@ -1,0 +1,58 @@
+# Preferências do bot (o que não é segredo). Também podes mudar várias pelo Telegram:
+# /ritmo, /pausa, /retomar, /redes — essas ganham a este ficheiro.
+
+geral:
+  redes: [telegram, facebook, instagram]
+  minutos_entre_posts: 4        # espaço entre publicações (muda com /ritmo)
+  horario_ativo: "08:00-23:30"  # hora de Portugal; "" = 24 h
+  nao_repetir_dias: 7           # não repete o mesmo produto neste prazo
+  max_idade_preco_horas: 6      # não publica preços vistos há mais tempo do que isto
+  max_idade_reencaminhada_min: 60  # posts reencaminhados mais antigos pedem confirmação
+  intervalo_busca_minutos: 60   # busca automática (AliExpress / Creators API)
+  max_posts_por_busca: 3
+
+filtros:                        # só para a busca automática
+  desconto_minimo: 25
+  preco_minimo: 0
+  preco_maximo: 0
+  palavras_bloqueadas: [capa, película, recondicionado]
+
+texto:
+  estilo_imagem: pechincha     # pechincha | escuro | claro | amarelo
+  estilo_texto: dibbs          # dibbs | completo | minimo
+  nome_canal: "Pechincha PT"
+  link_canal: "t.me/pechinchapt"
+  urgencia: true                # "⏳ Os preços mudam a qualquer momento" (sempre verdadeiro, nunca contadores falsos)
+  botao_comparar: false         # botão "Comparar preços" no KuantoKusta (atenção: leva gente para fora do teu link)
+
+top10:
+  ativo: true
+  hora: "21:30"                 # publica e fixa o Top 10 de hoje a esta hora
+  fixar: true
+
+fontes:
+  amazon:
+    ativa: false                # liga quando tiveres a Creators API (10 vendas/30 dias)
+    buscas: [auriculares bluetooth, freidora de aire, robot aspirador]
+  aliexpress:
+    ativa: false                # liga quando a API do AliExpress for aprovada
+    limite: 30
+    buscas: []                  # vazio = produtos em alta
+
+canais:                         # leitura automática de canais de promoções (escolhe-os no painel)
+  ativo: true
+  seguir: []
+  max_por_hora: 6
+  desconto_minimo: 20
+
+limites:                        # o Telegram leva tudo; Facebook/Instagram só as melhores
+  facebook_por_dia: 15
+  instagram_por_dia: 6
+  stories_por_dia: 4
+  facebook_nota_minima: 30      # nota = desconto % + 15 mínimo histórico + 5 cupão + 5 se custar até 30 €
+  instagram_nota_minima: 40
+  stories_horas: ["11:30", "13:30", "18:30", "21:00"]   # a última é o Top 3
+  kit_story_hora: "19:00"       # manda-te a story com link para publicares à mão
+
+amazon:
+  inicio: "2026-12-15"          # dia em que a conta de afiliado foi aprovada (prazo de 180 dias)

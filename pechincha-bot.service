@@ -1,0 +1,13 @@
+[Unit]
+Description=Pechincha PT - bot
+After=network-online.target
+
+[Service]
+WorkingDirectory=/home/ubuntu/pechincha-bot
+ExecStart=/home/ubuntu/pechincha-bot/.venv/bin/python -m ofertas
+Restart=always
+RestartSec=15
+User=ubuntu
+
+[Install]
+WantedBy=multi-user.target
