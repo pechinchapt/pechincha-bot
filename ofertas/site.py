@@ -131,17 +131,50 @@ footer{background:#f9fafb;border-top:1px solid #eef0f3;color:#6b7280;font-size:1
 @media(max-width:1100px){.fila{grid-auto-columns:calc((100% - 32px)/3)}}
 @media(max-width:980px){.lay{grid-template-columns:minmax(0,1fr)}.lado{display:none}.so-m{display:block}.conf{grid-template-columns:1fr 1fr}.fcol{grid-template-columns:1fr}}
 @media(max-width:620px){.cont{padding:0 16px}.l1{gap:12px;height:60px}.logo b{display:none}.bt span{display:none}.bt{padding:9px 11px}.fila{grid-auto-columns:46%;gap:12px}.grid{grid-template-columns:repeat(2,1fr);gap:12px}
-.intro{padding:22px 0 0}.intro h1{font-size:24px}.sh h2{font-size:17px}.seta{display:none}.pr b{font-size:16px}.c img{padding:12px}.c .b{padding:0 10px 12px}.barra-tg p{font-size:13px}.barra-tg p b{display:none}html{scroll-padding-top:110px}}"""
+.intro{padding:22px 0 0}.intro h1{font-size:24px}.sh h2{font-size:17px}.seta{display:none}.pr b{font-size:16px}.c img{padding:12px}.c .b{padding:0 10px 12px}.barra-tg p{font-size:13px}.barra-tg p b{display:none}html{scroll-padding-top:110px}}
+:root{--ink:#0b1220;--ink2:#152036;--am:#ffc21a;--am2:#ffd65c;--vm:#e5383b;--vd:#0f9d58;--bg:#f5f6f8;--ln:#e6e8ec;--mu:#667085}
+body{background:var(--bg)}
+.topo{background:rgba(255,255,255,.92);backdrop-filter:saturate(1.6) blur(10px)}
+.bt.tg{background:var(--ink);color:#fff}.bt.tg:hover{background:var(--ink2)}.bt.tg svg{fill:var(--am)}
+.chip.on,.chip.k1{border-bottom-color:var(--am)}
+.hero2{margin-top:20px;border-radius:20px;background:radial-gradient(900px 300px at 85% -10%,rgba(255,194,26,.18),transparent 60%),linear-gradient(135deg,var(--ink) 0%,var(--ink2) 100%);color:#fff;display:grid;grid-template-columns:1.25fr 1fr;gap:32px;padding:36px 40px;overflow:hidden}
+.hero2 .eb{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:600;letter-spacing:.3px;color:var(--am2);background:rgba(255,194,26,.1);border:1px solid rgba(255,194,26,.25);border-radius:999px;padding:5px 12px}
+.hero2 .eb:before{content:'';width:7px;height:7px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 3px rgba(34,197,94,.25)}
+.hero2 h1{margin:16px 0 10px;font-size:38px;line-height:1.12;letter-spacing:-1px;font-weight:800}.hero2 h1 span{color:var(--am)}
+.hero2 p{margin:0 0 22px;color:#b8c0d0;font-size:15px;max-width:520px}
+.hero2 .acoes{display:flex;gap:10px;flex-wrap:wrap}.hero2 .b1{display:inline-flex;align-items:center;gap:9px;background:var(--am);color:var(--ink);font-weight:700;padding:12px 20px;border-radius:12px}.hero2 .b1 svg{width:18px;height:18px;fill:var(--ink)}.hero2 .b1:hover{background:var(--am2)}
+.hero2 .b2{display:inline-flex;align-items:center;padding:12px 18px;border-radius:12px;border:1px solid rgba(255,255,255,.18);color:#fff;font-weight:600}.hero2 .b2:hover{background:rgba(255,255,255,.06)}
+.nums{display:flex;gap:28px;margin-top:28px;flex-wrap:wrap}.nums div b{display:block;font-size:26px;font-weight:800;letter-spacing:-.5px}.nums div span{font-size:12px;color:#8f9ab0}.nums .v{color:#ff6b6e}
+.dest{background:#fff;color:var(--ink);border-radius:16px;padding:18px;display:flex;flex-direction:column;box-shadow:0 20px 50px rgba(0,0,0,.35);align-self:center;position:relative}
+.dest .tag{position:absolute;top:14px;left:14px;background:var(--ink);color:var(--am);font-size:11px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;border-radius:6px;padding:4px 8px}
+.dest .pc{position:absolute;top:14px;right:14px;background:var(--vm);color:#fff;font-weight:800;font-size:15px;border-radius:8px;padding:4px 9px}
+.dest img{width:100%;height:190px;object-fit:contain;margin:22px 0 10px}.dest h3{margin:0 0 8px;font-size:15px;font-weight:600;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.dest .pr2{display:flex;align-items:baseline;gap:10px}.dest .pr2 b{font-size:26px;font-weight:800;letter-spacing:-.5px}.dest .pr2 s{color:#98a2b3}.dest .po{color:var(--vd);font-weight:700;font-size:13px;margin-top:2px}
+.dest .ver{margin-top:14px;text-align:center;background:var(--ink);color:#fff;font-weight:700;padding:11px;border-radius:10px}.dest .ver:hover{background:var(--ink2)}
+.ferr{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:22px}.ferr span{font-size:13px;color:var(--mu);margin-right:4px}
+.fp{border:1px solid var(--ln);background:#fff;border-radius:999px;padding:7px 14px;font-size:13px;font-weight:500;color:#344054}.fp:hover{border-color:#c5cad3}.fp.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.ord{margin-left:auto;border:1px solid var(--ln);background:#fff;border-radius:10px;padding:7px 10px;font:inherit;font-size:13px;color:#344054}
+.c{border-color:var(--ln)}.c .bd{background:var(--vm);color:#fff}.c .po{font-size:12px;font-weight:600;color:var(--vd)}
+.c .ir{margin-top:8px;text-align:center;font-size:13px;font-weight:600;color:var(--ink);border:1px solid var(--ln);border-radius:9px;padding:7px;transition:.15s}.c:hover .ir{background:var(--am);border-color:var(--am)}
+.sub .tgi,.faixa-tg .tgi{background:var(--ink)}.sub .tgi svg,.faixa-tg .tgi svg{fill:var(--am)}.sub .bt.tg,.faixa-tg .bt.tg{background:var(--am);color:var(--ink)}.sub .bt.tg svg{fill:var(--ink)}.sub .bt.tg:hover,.faixa-tg .bt.tg:hover{background:var(--am2)}
+.faixa-tg{background:linear-gradient(135deg,#fff8e1,#fff);border-color:#ffe7a3}
+.dica{margin-top:36px;display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.dica div{background:#fff;border:1px solid var(--ln);border-radius:14px;padding:18px}.dica b{display:block;margin-bottom:6px;font-size:15px}.dica p{margin:0;font-size:13px;color:var(--mu);line-height:1.55}.dica i{font-style:normal;display:inline-flex;width:30px;height:30px;border-radius:9px;background:#fff4cc;align-items:center;justify-content:center;margin-bottom:10px;font-weight:800;color:#8a6200}
+.barra-tg{background:var(--ink)}.barra-tg a{background:var(--am);color:var(--ink)}
+@media(max-width:900px){.hero2{grid-template-columns:1fr;padding:26px 22px}.hero2 h1{font-size:28px}.dest{display:none}.dica{grid-template-columns:1fr}.ord{margin-left:0}}"""
 
 _JS = """const q=document.getElementById('q'),chips=[...document.querySelectorAll('.chip[data-cat]')],res=document.getElementById('res'),
 normal=document.getElementById('normal'),todos=[...document.querySelectorAll('#todos .c')];let cat='';
 const sem=s=>s.toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g,'');
-function filtrar(){const t=sem(q.value.trim());if(!t&&!cat){res.hidden=true;normal.hidden=false;return}
+let pm=0,dm=0;const ordS=document.getElementById('ord');
+function filtrar(){const t=sem(q.value.trim());if(!t&&!cat&&!pm&&!dm&&ordS.value==='q'){res.hidden=true;normal.hidden=false;return}
 normal.hidden=true;res.hidden=false;let n=0;const g=document.getElementById('resgrid');g.innerHTML='';
-todos.forEach(c=>{if((!cat||c.dataset.cat===cat)&&(!t||sem(c.dataset.t).includes(t))){g.appendChild(c.cloneNode(true));n++}});
-document.getElementById('restit').textContent=(cat||'Resultados')+(t?' · "'+q.value.trim()+'"':'')+' ('+n+')';
+const o=ordS.value,lista=todos.filter(c=>(!cat||c.dataset.cat===cat)&&(!t||sem(c.dataset.t).includes(t))&&(!pm||(+c.dataset.p>0&&+c.dataset.p<=pm))&&(!dm||+c.dataset.d>=dm));
+lista.sort((a,b)=>o==='d'?b.dataset.d-a.dataset.d:o==='p'?((+a.dataset.p||1e9)-(+b.dataset.p||1e9)):(b.dataset.q>a.dataset.q?1:-1));
+lista.forEach(c=>{g.appendChild(c.cloneNode(true));n++});
+document.getElementById('restit').textContent=(cat||(pm?'Até '+pm+' €':dm?'-'+dm+'% ou mais':'Todas as promoções'))+(t?' · "'+q.value.trim()+'"':'')+' ('+n+')';
 document.getElementById('resvazio').hidden=n>0;window.scrollTo({top:0,behavior:'smooth'})}
-q.addEventListener('input',filtrar);
+q.addEventListener('input',filtrar);ordS.onchange=filtrar;
+document.querySelectorAll('.fp').forEach(b=>b.onclick=()=>{const on=!b.classList.contains('on');document.querySelectorAll('.fp').forEach(x=>x.classList.remove('on'));pm=on?+(b.dataset.pm||0):0;dm=on?+(b.dataset.dm||0):0;if(on)b.classList.add('on');filtrar()});
 function escolher(c){cat=c;chips.forEach(x=>x.classList.toggle('on',x.dataset.cat===c&&c!==''));filtrar()}
 chips.forEach(b=>b.onclick=()=>escolher(b.dataset.cat));
 document.querySelectorAll('[data-ir]').forEach(b=>b.onclick=()=>{q.value='';escolher('');setTimeout(()=>document.getElementById(b.dataset.ir).scrollIntoView(),50)});
@@ -195,10 +228,15 @@ def _cartao(p, ident: str = "") -> str:
     bd = f'<span class="bd">-{p["desconto"]}%</span>' if p["desconto"] else ""
     antes = _antes(p)
     pr = (f'<div class="pr"><b>{_preco(p["preco"])}</b>' + (f"<s>{antes}</s>" if antes else "") + "</div>") if p["preco"] else '<div class="pr"><b>Ver preço</b></div>'
-    return (f'<a class="c" data-u="{escape(p["uid"])}" data-cat="{escape(cat)}" data-t="{escape(p["titulo"].lower())}" href="{escape(p["url"])}" '
+    poup = ""
+    if p["preco"] and p["desconto"] and 0 < p["desconto"] < 95:
+        v = p["preco"] / (1 - p["desconto"] / 100) - p["preco"]
+        if v >= 1:
+            poup = f'<span class="po">Poupas {_preco(v)}</span>'
+    return (f'<a class="c" data-u="{escape(p["uid"])}" data-p="{p["preco"] or 0}" data-d="{p["desconto"] or 0}" data-q="{escape(p["publicada_em"])}" data-cat="{escape(cat)}" data-t="{escape(p["titulo"].lower())}" href="{escape(p["url"])}" '
             f'rel="sponsored nofollow noopener" target="_blank">{bd}<img loading="lazy" src="{_img_nome(p["uid"])}" alt="">'
             f'<div class="b"><span class="lj">{loja}</span><h3>{_titulo_html(p["titulo"])}</h3>{pr}'
-            f'<span class="vs">Visto às {quando[11:16]} de {quando[8:10]}/{quando[5:7]}</span></div></a>')
+            f'{poup}<span class="vs">Visto às {quando[11:16]} de {quando[8:10]}/{quando[5:7]}</span><span class="ir">Ver na Amazon</span></div></a>')
 
 
 def _pct(t) -> str:
@@ -284,6 +322,30 @@ def _pagina(pubs: list[dict], top: list[dict]) -> str:
            f'<a class="bt tg" href="{canal}">Entrar no canal do Telegram</a>'
            + (f'<div class="ou">ou segue-nos no <a href="{fb}" target="_blank" rel="noopener">Facebook</a></div>' if fb else "") + "</div>")
 
+    hoje_p = [p for p in pubs if p["publicada_em"][:10] == hoje] or pubs
+    com_d = [p["desconto"] for p in hoje_p if p["desconto"]]
+    media = round(sum(com_d) / len(com_d)) if com_d else 0
+    maior = max(com_d) if com_d else 0
+    cand = [p for p in (top or pubs) if p["preco"] and p["desconto"]] or pubs[:1]
+    dest_html = ""
+    if cand:
+        d = max(cand, key=lambda p: (p["desconto"] or 0))
+        antes_d = _antes(d)
+        poup_d = ""
+        if antes_d:
+            poup_d = f'<div class="po">Poupas {_preco(d["preco"] / (1 - d["desconto"] / 100) - d["preco"])}</div>'
+        dest_html = (f'<a class="dest" data-u="{escape(d["uid"])}" href="{escape(d["url"])}" rel="sponsored nofollow noopener" target="_blank">'
+                     f'<span class="tag">Promoção do momento</span>' + (f'<span class="pc">-{d["desconto"]}%</span>' if d["desconto"] else "") +
+                     f'<img src="{_img_nome(d["uid"])}" alt=""><h3>{escape(d["titulo"][:110])}</h3>'
+                     f'<div class="pr2"><b>{_preco(d["preco"]) if d["preco"] else "Ver preço"}</b>' + (f"<s>{antes_d}</s>" if antes_d else "") + f'</div>{poup_d}'
+                     f'<span class="ver">Ver promoção na Amazon</span></a>')
+    hero = (f'<section class="hero2"><div><span class="eb">Atualizado às {agora_dt.strftime("%H:%M")} · {n_hoje} promoções hoje</span>'
+            f'<h1>As maiores descidas de preço do dia, <span>escolhidas para ti.</span></h1>'
+            f'<p>Todos os dias analisamos centenas de promoções da Amazon.es com entrega em Portugal e mostramos só as que valem a pena, com o preço e a hora a que foram vistas.</p>'
+            f'<div class="acoes"><a class="b1" href="{canal}">{ico_tg}Receber no Telegram</a><a class="b2" href="#descontos">Ver maiores descontos</a></div>'
+            f'<div class="nums"><div><b class="v">-{maior}%</b><span>maior desconto hoje</span></div><div><b>-{media}%</b><span>desconto médio</span></div><div><b>{n_hoje}</b><span>promoções hoje</span></div></div>'
+            f'</div>{dest_html}</section>')
+
     por_cat: dict[str, list] = {}
     for p in pubs:
         por_cat.setdefault(categoria(p["titulo"])[0], []).append(p)
@@ -306,10 +368,12 @@ def _pagina(pubs: list[dict], top: list[dict]) -> str:
 <label class="pq">{pesquisa_svg}<input id="q" type="search" placeholder="Pesquisar produtos ou marcas" autocomplete="off"></label><div class="bts">{bts}</div></div>
 <div class="l2">{chips}</div></div></div>
 <div class="cont">
-<div class="intro"><div><h1>Promoções de hoje</h1><p><span class="vivo">{n_hoje} promoções selecionadas hoje · atualizado às {agora_dt.strftime("%H:%M")}</span></p></div></div>
+{hero}
 <div class="lay"><main>
 <section id="res" hidden class="sec"><div class="sh"><h2 id="restit">Resultados</h2></div><div class="grid" id="resgrid"></div>
 <p class="vazio" id="resvazio" hidden>Nada encontrado agora. Chegam promoções novas ao longo do dia.</p></section>
+<div class="ferr"><span>Filtrar:</span><button class="fp" data-pm="10">Até 10 €</button><button class="fp" data-pm="25">Até 25 €</button><button class="fp" data-pm="50">Até 50 €</button><button class="fp" data-dm="50">-50% ou mais</button>
+<select class="ord" id="ord" aria-label="Ordenar"><option value="q">Mais recentes</option><option value="d">Maior desconto</option><option value="p">Preço mais baixo</option></select></div>
 <div id="normal">
 {_secao("novas", "", "Acabadas de chegar", pubs[:12])}
 <div class="so-m sec">{top_cx}</div>
@@ -319,6 +383,11 @@ def _pagina(pubs: list[dict], top: list[dict]) -> str:
 {blocos or '<p class="vazio">As promoções aparecem aqui ao longo do dia.</p>'}
 </div></main>
 <aside class="lado">{sub}{top_cx}</aside></div>
+<div class="dica">
+<div><i>1</i><b>Confirma o preço na loja</b><p>Os preços da Amazon mudam várias vezes por dia. Cada promoção mostra a hora a que a vimos: quanto mais recente, mais provável é que ainda esteja ativa.</p></div>
+<div><i>2</i><b>Desconfia de "antes" inflacionados</b><p>Damos destaque a descidas reais de preço e a marcas conhecidas. Se o "antes" te parecer exagerado, compara com outras lojas antes de comprar.</p></div>
+<div><i>3</i><b>As melhores esgotam depressa</b><p>As promoções de 50% ou mais costumam durar poucas horas. No Telegram recebes cada uma no momento em que sai, sem teres de vir ao site.</p></div>
+</div>
 <div class="conf">
 <div><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span><b>Preço com hora</b>Cada promoção mostra quando o preço foi visto.</span></div>
 <div><svg viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/></svg><span><b>Compra segura</b>A compra é feita diretamente na Amazon.es.</span></div>
