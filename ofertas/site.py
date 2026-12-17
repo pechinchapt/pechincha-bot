@@ -173,7 +173,16 @@ body{background:var(--bg)}
 .toast{position:fixed;left:16px;bottom:84px;z-index:45;width:min(360px,calc(100% - 32px));background:#fff;border:1px solid var(--ln);border-radius:14px;box-shadow:0 14px 40px rgba(11,18,32,.18);display:flex;gap:12px;padding:12px;align-items:center;transform:translateX(-120%);transition:transform .35s cubic-bezier(.2,.8,.2,1)}
 .toast.on{transform:none}.toast img{width:52px;height:52px;object-fit:contain;flex:none}.toast .tx{flex:1;min-width:0;font-size:12px;color:#667085}.toast .tx b{display:block;color:var(--ink);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .toast .tx em{font-style:normal;color:var(--vm);font-weight:700}.toast .tx a{display:inline-block;margin-top:5px;font-weight:700;color:var(--ink);background:var(--am);border-radius:8px;padding:4px 9px}.toast .fx{align-self:flex-start;background:none;border:0;color:#98a2b3;font-size:16px}
-@media(max-width:620px){.toast{bottom:76px;left:8px;width:calc(100% - 16px)}}"""
+@media(max-width:620px){.toast{bottom:76px;left:8px;width:calc(100% - 16px)}}
+.dest{padding:0}.dest .sl{display:none;flex-direction:column;padding:18px 18px 30px;position:relative;color:var(--ink)}.dest .sl.on{display:flex;animation:fd .4s ease}
+@keyframes fd{from{opacity:0;transform:translateX(12px)}to{opacity:1;transform:none}}
+.dest .ca{position:absolute;top:120px;width:34px;height:34px;border-radius:50%;border:1px solid var(--ln);background:#fff;color:var(--ink);font-size:20px;line-height:1;box-shadow:0 4px 12px rgba(0,0,0,.12);z-index:2}.dest .ce{left:10px}.dest .cd{right:10px}.dest .ca:hover{background:var(--am);border-color:var(--am)}
+.dest .pts{position:absolute;bottom:11px;left:0;right:0;display:flex;justify-content:center;gap:6px}.dest .pts i{width:7px;height:7px;border-radius:50%;background:#d0d5dd;transition:.2s}.dest .pts i.on{background:var(--ink);width:20px;border-radius:4px}
+.topo{background:var(--ink)!important;backdrop-filter:none;border-bottom:1px solid #1d2a45}
+.topo .logo b{color:#fff}.topo .logo b span{color:#8f9ab0}.topo .logo svg rect{fill:var(--am)}.topo .logo svg path{fill:var(--ink)}.topo .logo svg circle{fill:var(--am)}
+.topo .pq input{background:#16213a;border-color:#26355a;color:#fff}.topo .pq input::placeholder{color:#8f9ab0}.topo .pq input:focus{background:#1b2846;border-color:var(--am);box-shadow:0 0 0 3px rgba(255,194,26,.15)}.topo .pq svg{stroke:#8f9ab0}
+.topo .bt.tg{background:var(--am);color:var(--ink)}.topo .bt.tg svg{fill:var(--ink)}.topo .bt.tg:hover{background:var(--am2)}.topo .bt.fb{background:transparent;border-color:#26355a;color:#fff}.topo .bt.fb svg{fill:#fff}
+.topo .chip{color:#aab3c5}.topo .chip:hover{color:#fff}.topo .chip.on,.topo .chip.k1{color:#fff;border-bottom-color:var(--am)}.topo .chip.k2{color:#fff}"""
 
 _JS = """const q=document.getElementById('q'),chips=[...document.querySelectorAll('.chip[data-cat]')],res=document.getElementById('res'),
 normal=document.getElementById('normal'),todos=[...document.querySelectorAll('#todos .c')];let cat='';
@@ -199,7 +208,11 @@ document.querySelectorAll('.seta').forEach(b=>b.onclick=()=>{const f=document.ge
 (function(){var pop=document.getElementById('pop');function fechar(){pop.classList.remove('on')}
 document.querySelectorAll('[data-pf]').forEach(function(b){b.onclick=fechar});pop.onclick=function(e){if(e.target===pop)fechar()};document.addEventListener('keydown',function(e){if(e.key==='Escape')fechar()});
 var visto=false;try{visto=!!sessionStorage.getItem('popv')}catch(e){}
-if(!visto){setTimeout(function(){pop.classList.add('on');try{sessionStorage.setItem('popv','1')}catch(e){}},1000)}})();"""
+if(!visto){setTimeout(function(){pop.classList.add('on');try{sessionStorage.setItem('popv','1')}catch(e){}},1000)}})();
+(function(){var d=document.getElementById('dest');if(!d)return;var sl=d.querySelectorAll('.sl'),pt=d.querySelectorAll('.pts i');if(sl.length<2)return;var i=0,pausa=false;
+function vai(n){sl[i].classList.remove('on');pt[i].classList.remove('on');i=(n+sl.length)%sl.length;sl[i].classList.add('on');pt[i].classList.add('on')}
+d.querySelector('.ce').onclick=function(){vai(i-1)};d.querySelector('.cd').onclick=function(){vai(i+1)};pt.forEach(function(p,k){p.onclick=function(){vai(k)}});
+d.onmouseenter=function(){pausa=true};d.onmouseleave=function(){pausa=false};setInterval(function(){if(!pausa&&!document.hidden)vai(i+1)},5000)})();"""
 
 
 def _preco(v):
@@ -345,18 +358,32 @@ def _pagina(pubs: list[dict], top: list[dict]) -> str:
     maior = max(com_d) if com_d else 0
     cand = ([p for p in hoje_p if p["preco"] and p["preco"] >= 10 and 40 <= (p["desconto"] or 0) <= 80 and " · " in p["titulo"]]
             or [p for p in hoje_p if p["preco"] and 30 <= (p["desconto"] or 0) <= 80] or pubs[:1])
-    dest_html = ""
-    if cand:
-        d = max(cand, key=lambda p: (p["desconto"] or 0))
+    cand = sorted(cand, key=lambda p: -(p["desconto"] or 0))
+    vistos_d, escolhidos = set(), []
+    for p in cand:
+        chave = (p["titulo"] or "")[:25]
+        if chave in vistos_d:
+            continue
+        vistos_d.add(chave)
+        escolhidos.append(p)
+        if len(escolhidos) == 5:
+            break
+    slides = []
+    for i, d in enumerate(escolhidos):
         antes_d = _antes(d)
-        poup_d = ""
-        if antes_d:
-            poup_d = f'<div class="po">Poupas {_preco(d["preco"] / (1 - d["desconto"] / 100) - d["preco"])}</div>'
-        dest_html = (f'<a class="dest" data-u="{escape(d["uid"])}" href="{escape(d["url"])}" rel="sponsored nofollow noopener" target="_blank">'
-                     f'<span class="tag">Promoção do momento</span>' + (f'<span class="pc">-{d["desconto"]}%</span>' if d["desconto"] else "") +
-                     f'<img src="{_img_nome(d["uid"])}" alt=""><h3>{escape(d["titulo"][:110])}</h3>'
-                     f'<div class="pr2"><b>{_preco(d["preco"]) if d["preco"] else "Ver preço"}</b>' + (f"<s>{antes_d}</s>" if antes_d else "") + f'</div>{poup_d}'
-                     f'<span class="ver">Ver promoção na Amazon</span></a>')
+        poup_d = f'<div class="po">Poupas {_preco(d["preco"] / (1 - d["desconto"] / 100) - d["preco"])}</div>' if antes_d else ""
+        slides.append(f'<a class="sl{" on" if i == 0 else ""}" data-u="{escape(d["uid"])}" href="{escape(d["url"])}" rel="sponsored nofollow noopener" target="_blank">'
+                      f'<span class="tag">Promoção do momento</span>' + (f'<span class="pc">-{d["desconto"]}%</span>' if d["desconto"] else "") +
+                      f'<img src="{_img_nome(d["uid"])}" alt="" loading="{"eager" if i == 0 else "lazy"}"><h3>{escape(d["titulo"][:110])}</h3>'
+                      f'<div class="pr2"><b>{_preco(d["preco"]) if d["preco"] else "Ver preço"}</b>' + (f"<s>{antes_d}</s>" if antes_d else "") + f'</div>{poup_d}'
+                      f'<span class="ver">Ver promoção na Amazon</span></a>')
+    dest_html = ""
+    if slides:
+        nav = ""
+        if len(slides) > 1:
+            nav = ('<button class="ca ce" aria-label="Anterior">‹</button><button class="ca cd" aria-label="Seguinte">›</button><div class="pts">'
+                   + "".join(f'<i class="{"on" if i == 0 else ""}"></i>' for i in range(len(slides))) + '</div>')
+        dest_html = f'<div class="dest" id="dest">{"".join(slides)}{nav}</div>'
     hero = (f'<section class="hero2"><div><span class="eb">Atualizado às {agora_dt.strftime("%H:%M")} · {n_hoje} promoções hoje</span>'
             f'<h1>As maiores descidas de preço do dia, <span>escolhidas para ti.</span></h1>'
             f'<p>Todos os dias analisamos centenas de promoções da Amazon.es com entrega em Portugal e mostramos só as que valem a pena, com o preço e a hora a que foram vistas.</p>'
