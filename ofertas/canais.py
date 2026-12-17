@@ -143,6 +143,71 @@ async def listar_canais() -> list[dict]:
     return lista
 
 
+# ── membros dos canais concorrentes ────────────────────────────────
+
+_PALAVRAS_PROMO = ("descont", "promo", "cup", "ofert", "pechinch", "achad", "dicas", "poup", "saldo")
+
+
+def _tabela_concorrencia():
+    from . import db
+    with db._conn() as c:
+        c.execute("CREATE TABLE IF NOT EXISTS concorrencia (dia TEXT, canal INTEGER, nome TEXT, membros INTEGER,"
+                  " atualizado TEXT, PRIMARY KEY (dia, canal))")
+    return db._conn
+
+
+async def medir_concorrencia() -> int:
+    """Guarda (1 valor por dia, o último) o número de membros dos canais de promoções que a conta segue."""
+    if not _estado.get("ligado"):
+        return 0
+    from telethon.tl.functions.channels import GetFullChannelRequest
+    c = await _novo_cliente()
+    conn = _tabela_concorrencia()
+    hoje, agora_txt, n = agora().date().isoformat(), agora().isoformat(timespec="minutes"), 0
+    async for d in c.iter_dialogs(limit=300):
+        if not (d.is_channel and not d.is_group):
+            continue
+        if d.id not in config.canais_seguir and not any(k in (d.name or "").lower() for k in _PALAVRAS_PROMO):
+            continue
+        try:
+            membros = getattr(d.entity, "participants_count", None)
+            if not membros:
+                membros = (await c(GetFullChannelRequest(d.entity))).full_chat.participants_count
+        except Exception as e:
+            log.info("concorrência: %s sem contagem (%s)", d.name, e)
+            continue
+        with conn() as db_c:
+            db_c.execute("INSERT OR REPLACE INTO concorrencia VALUES (?,?,?,?,?)", (hoje, d.id, d.name, int(membros), agora_txt))
+        n += 1
+    return n
+
+
+def concorrencia(datas: list[str]) -> list[dict]:
+    conn = _tabela_concorrencia()
+    with conn() as c:
+        rows = c.execute("SELECT dia, canal, nome, membros FROM concorrencia WHERE dia >= ? ORDER BY dia",
+                         ((agora().date() - __import__("datetime").timedelta(days=30)).isoformat(),)).fetchall()
+    por = {}
+    for dia, canal, nome, m in rows:
+        x = por.setdefault(canal, {"canal": canal, "nome": nome, "dias": {}})
+        x["nome"] = nome
+        x["dias"][dia] = m
+    hoje = agora().date()
+    out = []
+    for x in por.values():
+        ds = x.pop("dias")
+        ult = ds[max(ds)]
+
+        def antes(k):
+            alvo = (hoje - __import__("datetime").timedelta(days=k)).isoformat()
+            ant = [d for d in ds if d <= alvo]
+            return ult - ds[max(ant)] if ant else None
+        x.update(membros=ult, d1=antes(1), d7=antes(7), d30=antes(30), serie=[ds.get(d) for d in datas],
+                 seguido=x["canal"] in config.canais_seguir)
+        out.append(x)
+    return sorted(out, key=lambda x: -x["membros"])
+
+
 # ── receber as promoções ───────────────────────────────────────────
 
 def _texto_e_links(msg) -> tuple[str, list[str]]:

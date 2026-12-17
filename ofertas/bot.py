@@ -505,6 +505,15 @@ async def job_tarefas(ctx: ContextTypes.DEFAULT_TYPE):
                                 "\n\nMarca como feito na app › Marketing.", parse_mode="HTML")
 
 
+async def job_concorrencia(ctx: ContextTypes.DEFAULT_TYPE):
+    try:
+        n = await canais.medir_concorrencia()
+        if n:
+            log.info("Concorrência: membros de %s canais guardados", n)
+    except Exception as e:
+        log.info("Concorrência: %s", e)
+
+
 async def job_site(ctx: ContextTypes.DEFAULT_TYPE):
     from . import site
     try:
@@ -589,6 +598,7 @@ def rodar():
     jq.run_daily(job_tarefas, dtime(9, 5, tzinfo=TZ))
     jq.run_repeating(job_batimento, interval=300, first=30)
     jq.run_repeating(job_site, interval=3600, first=300)
+    jq.run_repeating(job_concorrencia, interval=3600, first=90)
 
     log.info("Bot a correr — fala com ele no privado do Telegram")
     app.run_polling(allowed_updates=Update.ALL_TYPES, drop_pending_updates=False)

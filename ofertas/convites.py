@@ -61,10 +61,11 @@ def registar(user_id: int, link: str | None, entrou: bool) -> None:
             c.execute("INSERT INTO entradas (link, user_id, tipo, quando) VALUES (?,?,?,?)",
                       (link or "publico", user_id, "entrou", agora().isoformat(timespec="seconds")))
         else:
-            row = c.execute("SELECT link FROM entradas WHERE user_id=? AND tipo='entrou' ORDER BY id DESC LIMIT 1",
+            row = c.execute("SELECT link, tipo FROM entradas WHERE user_id=? AND tipo IN ('entrou','teste') ORDER BY id DESC LIMIT 1",
                             (user_id,)).fetchone()
+            tipo = "teste-saiu" if row and row[1] == "teste" else "saiu"
             c.execute("INSERT INTO entradas (link, user_id, tipo, quando) VALUES (?,?,?,?)",
-                      (row[0] if row else "desconhecido", user_id, "saiu", agora().isoformat(timespec="seconds")))
+                      (row[0] if row else "desconhecido", user_id, tipo, agora().isoformat(timespec="seconds")))
 
 
 def estado() -> list[dict]:
@@ -80,6 +81,8 @@ def estado() -> list[dict]:
             out[link] = {"link": None, "nome": {"publico": "Link público / pesquisa"}.get(link, "Outros"),
                          "entradas": 0, "saidas": 0, "hoje": 0, "semana": 0}
         x = out[link]
+        if tipo in ("teste", "teste-saiu"):
+            continue
         if tipo == "entrou":
             x["entradas"] += 1
             if quando[:10] == hoje:
@@ -93,3 +96,29 @@ def estado() -> list[dict]:
         x["liquido"] = x["entradas"] - x["saidas"]
         x["retencao"] = round(100 * x["liquido"] / x["entradas"]) if x["entradas"] else None
     return sorted(out.values(), key=lambda x: x["entradas"], reverse=True)
+
+
+def marcar_teste(dia: str, link: str = "publico") -> int:
+    """Marca como contas de teste (membros falsos) as entradas desse dia por esse link: deixam de contar."""
+    with _conn() as c:
+        n = c.execute("UPDATE entradas SET tipo='teste' WHERE tipo='entrou' AND link=? AND substr(quando,1,10)=?",
+                      (link, dia)).rowcount
+        c.execute("UPDATE entradas SET tipo='teste-saiu' WHERE tipo='saiu' AND user_id IN "
+                  "(SELECT user_id FROM entradas WHERE tipo='teste')")
+    return n
+
+
+def teste_ativos() -> int:
+    """Contas de teste que ainda estão no canal (para descontar do número de membros)."""
+    with _conn() as c:
+        e = c.execute("SELECT COUNT(DISTINCT user_id) FROM entradas WHERE tipo='teste'").fetchone()[0]
+        s = c.execute("SELECT COUNT(DISTINCT user_id) FROM entradas WHERE tipo='teste-saiu'").fetchone()[0]
+    return max(0, e - s)
+
+
+def reais(n):
+    """Número de membros sem as contas de teste."""
+    try:
+        return None if n is None else max(0, int(n) - teste_ativos())
+    except Exception:
+        return n

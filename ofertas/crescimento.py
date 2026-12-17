@@ -34,6 +34,8 @@ def dados(dias: int = 30) -> dict:
         i = idx.get(quando[:10])
         if i is None:
             continue
+        if tipo in ("teste", "teste-saiu"):
+            continue
         if tipo == "entrou":
             nome = links.get(link) or ("Link público / pesquisa" if link == "publico" else "Outros")
             por_origem.setdefault(nome, [0] * dias)[i] += 1
@@ -76,5 +78,14 @@ def dados(dias: int = 30) -> dict:
             "conversao_site": round(100 * site7 / tg7) if tg7 else None,
         },
         "links": convites.estado(),
+        "concorrencia": _conc(datas),
         "top": cliques.estado().get("top", []),
     }
+
+
+def _conc(datas):
+    try:
+        from . import canais
+        return canais.concorrencia(datas)
+    except Exception:
+        return []
