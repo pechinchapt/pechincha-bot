@@ -169,6 +169,8 @@ async def medir_concorrencia() -> int:
             continue
         if d.id not in config.canais_seguir and not any(k in (d.name or "").lower() for k in _PALAVRAS_PROMO):
             continue
+        if "pechincha pt" in (d.name or "").lower() or str(d.id) == str(config.chat_id):
+            continue
         try:
             membros = getattr(d.entity, "participants_count", None)
             if not membros:
@@ -189,6 +191,8 @@ def concorrencia(datas: list[str]) -> list[dict]:
                          ((agora().date() - __import__("datetime").timedelta(days=30)).isoformat(),)).fetchall()
     por = {}
     for dia, canal, nome, m in rows:
+        if "pechincha pt" in (nome or "").lower():
+            continue
         x = por.setdefault(canal, {"canal": canal, "nome": nome, "dias": {}})
         x["nome"] = nome
         x["dias"][dia] = m
