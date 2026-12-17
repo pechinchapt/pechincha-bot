@@ -15,7 +15,7 @@ from datetime import datetime, timedelta
 
 from telegram import Bot
 
-from . import db, publicador
+from . import convites, db, publicador
 from .config import agora, config, dentro_do_horario
 from .models import Oferta
 from . import leitor
@@ -187,7 +187,7 @@ async def top10(bot: Bot, forcar: bool = False) -> str:
 async def recolher_metricas(bot: Bot) -> dict:
     m = {}
     try:
-        m["membros_tg"] = await bot.get_chat_member_count(config.chat_id)
+        m["membros_tg"] = convites.reais(await bot.get_chat_member_count(config.chat_id))
     except Exception as e:
         log.warning("membros TG: %s", e)
     if config.tem_facebook:
@@ -435,7 +435,7 @@ async def resumo_diario(bot: Bot) -> None:
         if n:
             ign.append(f"{n} {m}")
     try:
-        membros = await bot.get_chat_member_count(config.chat_id)
+        membros = convites.reais(await bot.get_chat_member_count(config.chat_id))
     except Exception:
         membros = "—"
     linhas = [f"🌙 <b>Resumo de hoje</b>", "",

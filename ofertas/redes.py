@@ -77,7 +77,8 @@ def _por_dia(posts, campo):
 async def _telegram(bot) -> dict:
     res = {"ligado": True}
     try:
-        res["seguidores"] = await bot.get_chat_member_count(config.chat_id)
+        from . import convites
+        res["seguidores"] = convites.reais(await bot.get_chat_member_count(config.chat_id))
     except Exception as e:
         res["erro"] = str(e)
     from . import canais

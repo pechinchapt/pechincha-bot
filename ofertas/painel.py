@@ -397,6 +397,9 @@ class _Handler(BaseHTTPRequestHandler):
                 _correr(motor.kit_story)
                 return {"mensagem": "Enviado para o teu Telegram 📲"}
             return {"mensagem": _correr(motor.boas_vindas)}
+        if caminho == "/api/convites/marcar-teste":
+            n = convites.marcar_teste(str(d.get("dia", "")), str(d.get("link", "publico")))
+            return {"ok": True, "marcadas": n, "teste_ativos": convites.teste_ativos()}
         if caminho in ("/api/convites/criar", "/api/convites/recomendados"):
             if not _BOT:
                 raise RuntimeError("o bot do Telegram está desligado")

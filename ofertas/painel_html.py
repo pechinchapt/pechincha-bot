@@ -327,6 +327,9 @@ https://amzn.eu/d/abc Fritadeira de ar 5,5L -34% cupão PROMO5"></textarea>
     <div class="card"><h2>Visitas e cliques no site</h2><div class="cv"><canvas id="chC"></canvas></div></div>
   </div>
   <div class="card" style="margin-top:14px"><h2>Links de convite</h2><div style="overflow-x:auto"><table class="crt"><thead><tr><th>Origem</th><th>Hoje</th><th>7 dias</th><th>Total</th><th>Saídas</th><th>Ficaram</th><th>Retenção</th></tr></thead><tbody id="crL"></tbody></table></div></div>
+  <div class="card" style="margin-top:14px"><h2>Canais concorrentes no Telegram</h2><p class="sub" style="margin:0 0 10px">Membros dos canais de promoções que a tua conta segue, medidos de hora a hora. A variação aparece a partir do 2.º dia.</p>
+    <div class="cv" style="height:220px;margin-bottom:12px"><canvas id="chK"></canvas></div>
+    <div style="overflow-x:auto"><table class="crt"><thead><tr><th>Canal</th><th>Membros</th><th>24 h</th><th>7 dias</th><th>30 dias</th></tr></thead><tbody id="crK"></tbody></table></div></div>
   <div class="card" style="margin-top:14px"><h2>Promoções mais clicadas hoje</h2><div id="crP" class="sub"></div></div>
 </section>
 
@@ -517,6 +520,9 @@ crChart('chE',{type:'bar',data:{labels:lb,datasets:[...orig.map(([n,v],i)=>({lab
 const tot=orig.map(([n,v])=>[n,v.reduce((x,y)=>x+y,0)]).filter(x=>x[1]>0);
 crChart('chO',{type:'doughnut',data:{labels:tot.length?tot.map(x=>x[0]):['Sem entradas no período'],datasets:[{data:tot.length?tot.map(x=>x[1]):[1],backgroundColor:tot.length?tot.map((_,i)=>CORES[orig.findIndex(o=>o[0]===tot[i][0])%8]):['#2a2f3d'],borderWidth:0}]},options:{responsive:true,maintainAspectRatio:false,cutout:'68%',plugins:{legend:{position:'bottom',labels:{boxWidth:10,boxHeight:10}},tooltip:{enabled:!!tot.length}}}});
 crChart('chC',{data:{labels:lb,datasets:[{type:'bar',label:'Visitas',data:d.cliques.visitas,backgroundColor:'#3a4152',borderRadius:3},{type:'bar',label:'Cliques em promoções',data:d.cliques.produtos,backgroundColor:'#4aa3ff',borderRadius:3},{type:'bar',label:'Botão Telegram',data:d.cliques.telegram,backgroundColor:'#2ecc71',borderRadius:3},{type:'line',label:'Vindos do anúncio',data:d.cliques.anuncio,borderColor:'#ffcc00',pointRadius:0,tension:.3}]},options:base});
+const K=d.concorrencia||[],vr=v=>v==null?'<span class="mu">–</span>':`<span style="color:${v>0?'var(--vd)':v<0?'var(--vm)':'var(--mu)'}">${v>0?'+':''}${v.toLocaleString('pt-PT')}</span>`;
+$('crK').innerHTML=K.length?K.map((k,i)=>`<tr><td><span class="dot" style="background:${CORES[i%8]}"></span>${crEsc(k.nome)}${k.seguido?' <span class="mu small">· lido pelo bot</span>':''}</td><td><b>${k.membros.toLocaleString('pt-PT')}</b></td><td>${vr(k.d1)}</td><td>${vr(k.d7)}</td><td>${vr(k.d30)}</td></tr>`).join(''):'<tr><td colspan="5">A primeira medição aparece até 1 hora depois de o bot arrancar.</td></tr>';
+crChart('chK',{type:'line',data:{labels:lb,datasets:K.slice(0,8).map((k,i)=>({label:k.nome,data:k.serie,borderColor:CORES[i%8],backgroundColor:CORES[i%8],tension:.3,pointRadius:2,spanGaps:true}))},options:{...base,scales:{...base.scales,y:{beginAtZero:false,ticks:{callback:v=>v.toLocaleString('pt-PT')}}}}});
 const cor=Object.fromEntries(orig.map(([n],i)=>[n,CORES[i%8]]));
 $('crL').innerHTML=d.links.map(l=>`<tr><td><span class="dot" style="background:${cor[l.nome]||'#2a2f3d'}"></span>${crEsc(l.nome)}</td><td>${l.hoje}</td><td>${l.semana}</td><td><b>${l.entradas}</b></td><td>${l.saidas}</td><td>${l.liquido}</td><td>${l.retencao==null?'–':l.retencao+'%'}</td></tr>`).join('')||'<tr><td colspan="7">Ainda sem links de convite.</td></tr>';
 const fun=(f,c)=>{const et=[['Visitas ao site',f.visitas],['Carregaram numa promoção',f.promocoes],['Carregaram no botão Telegram',f.telegram],['Entraram no canal',f.membros]],m=Math.max(1,f.visitas);
