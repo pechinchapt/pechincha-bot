@@ -72,9 +72,32 @@ async def cmd_start(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
     if not config.owner_id:
         return await cmd_ajuda(update, ctx)
     if not _dono(update):
-        await update.message.reply_text("Olá! Este é o bot do canal Pechincha PT 👉 " + config.link_canal)
+        await update.message.reply_html(BOAS_VINDAS_ALERTAS)
         return
     await update.message.reply_html(AJUDA)
+
+
+BOAS_VINDAS_ALERTAS = (
+    "👋 Olá! Sou o assistente do <b>Pechincha PT</b>.\n\n"
+    "Diz-me o que procuras e aviso-te <b>em privado</b> quando aparecer em promoção. Escreve, por exemplo:\n"
+    "• <b>air fryer até 60€</b>\n• <b>lego</b>\n• <b>auriculares bluetooth até 30€</b>\n\n"
+    "/alertas — ver os teus alertas · /apagar — apagar um alerta")
+
+
+async def cmd_alerta(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
+    from . import alertas
+    u = update.effective_user
+    await update.message.reply_html(alertas.criar(u.id, u.first_name or "", " ".join(ctx.args or [])))
+
+
+async def cmd_alertas(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
+    from . import alertas
+    await update.message.reply_html(alertas.listar(update.effective_user.id))
+
+
+async def cmd_apagar(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
+    from . import alertas
+    await update.message.reply_html(alertas.apagar(update.effective_user.id, " ".join(ctx.args or [])))
 
 
 async def cmd_id(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
@@ -283,6 +306,14 @@ async def _por_na_fila_e_responder(update: Update, o: Oferta):
 @so_dono
 async def receber(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
     msg = update.effective_message
+    if not _dono(update):                    # qualquer outra pessoa: o texto é um pedido de alerta
+        from . import alertas
+        if msg.text:
+            u = update.effective_user
+            await msg.reply_html(alertas.criar(u.id, u.first_name or "", msg.text))
+        else:
+            await msg.reply_html(BOAS_VINDAS_ALERTAS)
+        return
 
     # resposta com o preço de um item da fila
     if msg.reply_to_message and msg.reply_to_message.message_id in _sem_preco:
@@ -594,6 +625,22 @@ async def _ao_arrancar(app: Application):
     ligado = await asyncio.to_thread(ocr.disponivel)
     log.info("Leitura do preço nas imagens: %s", "ligada" if ligado else "indisponível neste PC")
     falta = verificar()
+    try:                                   # anúncio único (fixado) dos alertas personalizados
+        if not db.ler_estado("anuncio_alertas"):
+            u = app.bot.username
+            m = await app.bot.send_message(config.chat_id, (
+                "🔔 <b>NOVO: alertas personalizados!</b>\n\n"
+                "Procuras algo em concreto? Diz-me o quê e o preço máximo, e aviso-te <b>em privado</b> "
+                "assim que aparecer em promoção.\n\n"
+                f"👉 Fala comigo: @{u}\n"
+                "Escreve por exemplo: <i>air fryer até 60€</i> ou <i>lego</i>"), parse_mode="HTML")
+            try:
+                await app.bot.pin_chat_message(config.chat_id, m.message_id, disable_notification=True)
+            except Exception:
+                pass
+            db.gravar_estado("anuncio_alertas", "1")
+    except Exception as e:
+        log.warning("anúncio alertas: %s", e)
     txt = "🟢 Bot ligado." + (("\n\nFalta configurar:\n• " + "\n• ".join(falta)) if falta else "")
     await motor.avisar_dono(app.bot, txt)
 
@@ -607,7 +654,8 @@ def rodar():
                      ("retomar", cmd_retomar), ("redes", cmd_redes), ("top10", cmd_top10),
                      ("nota", cmd_nota), ("notas", cmd_notas), ("feito", cmd_feito),
                      ("limparfila", cmd_limparfila), ("estado", cmd_estado),
-                     ("diagnostico", cmd_diagnostico)):
+                     ("diagnostico", cmd_diagnostico), ("alerta", cmd_alerta), ("alertas", cmd_alertas),
+                     ("apagar", cmd_apagar)):
         app.add_handler(CommandHandler(nome, fn))
     app.add_handler(CallbackQueryHandler(botoes))
     app.add_handler(ChatMemberHandler(membros_canal, ChatMemberHandler.CHAT_MEMBER))

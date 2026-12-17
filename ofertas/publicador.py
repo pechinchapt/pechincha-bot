@@ -189,6 +189,13 @@ async def publicar(bot: Bot, o: Oferta) -> dict:
             log.error("%s: %s", rede, r)
     if any(r == "ok" for r in res.values()):
         db.registar(o, res, tg_id)
+        try:
+            from . import alertas
+            n = await alertas.notificar(bot, o)
+            if n:
+                log.info("Alertas enviados: %d", n)
+        except Exception as e:
+            log.warning("alertas: %s", e)
     return res
 
 
