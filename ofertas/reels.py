@@ -236,6 +236,8 @@ def _preco_txt(p) -> str:
 
 
 GANCHOS = [
+    "Os melhores descontos da Amazon estão aqui! {n}, menos {d} por cento.",
+    "Os melhores descontos da Amazon são aqui: {n}, menos {d} por cento.",
     "Para de pagar o preço todo! Isto está com {d} por cento de desconto.",
     "{d} por cento de desconto. Não, não é engano.",
     "Ninguém está a falar disto: {n} a {p}.",
@@ -415,6 +417,7 @@ def _cenas(formato: str, itens: list[dict], rnd) -> list:
     if _MASC is None:
         _MASC = _mascara(900, 900, 50)
     fim = (_cena_fim(), rnd.choice([
+        "Os melhores descontos da Amazon estão no nosso Telegram. Link no perfil!",
         "Mais no Telegram. Link no perfil!",
         "Queres mais? Telegram, link no perfil!",
         "As próximas saem primeiro no Telegram. Link no perfil!"]))
@@ -424,7 +427,7 @@ def _cenas(formato: str, itens: list[dict], rnd) -> list:
     if formato == "destaque":
         p = melhor
         antes = p["preco"] / (1 - (p.get("desconto") or 0) / 100) if p.get("desconto") else None
-        g = rnd.choice(["Para tudo! Olha o preço disto.", "Isto não devia estar tão barato.", "Se andavas à procura disto, é agora."])
+        g = rnd.choice([f"Os melhores descontos da Amazon são aqui: {nome(p)}, menos {p.get('desconto')} por cento.", "Para tudo! Olha o preço disto.", "Isto não devia estar tão barato.", "Se andavas à procura disto, é agora."])
         f = f"{nome(p)}. " + (f"Estava a {_preco_falado(antes)}, agora está a {_preco_falado(p['preco'])}. " if antes else f"Está a {_preco_falado(p['preco'])}. ") + "Estas promoções costumam esgotar rápido."
         return [(_cena_gancho(p, 1), g), (_cena_produto(p, 0, 0), f), fim]
     if formato == "alerta":
