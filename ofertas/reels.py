@@ -325,7 +325,7 @@ def _cena_produto(p, k, total, destaque=False, esconder=False):
         d.text((W // 2 + 10, 1220), _preco_txt(preco), font=_fonte(86), fill=cartao.AMARELO)
     elif preco:
         d.text((W // 2, 1265), _preco_txt(preco), font=_fonte(90), fill=cartao.AMARELO, anchor="mm")
-    d.text((W // 2, 1840), "Link no perfil · Telegram", font=_fonte(36), fill=CINZA, anchor="mm")
+    d.text((W // 2, 1840), "Links nos comentários", font=_fonte(36), fill=CINZA, anchor="mm")
 
     def frame(t, dur):
         img = fundo.copy()
@@ -393,16 +393,16 @@ def _cena_alerta(p):
 def _cena_fim():
     fundo = Image.new("RGB", (W, H), cartao.AMARELO)
     d = ImageDraw.Draw(fundo)
-    for i, (txt, cor) in enumerate((("AS PROMOÇÕES", cartao.NAVY), ("CHEGAM PRIMEIRO", cartao.NAVY), ("AO TELEGRAM", cartao.VERMELHO))):
-        d.text((W // 2, 380 + i * 125), txt, font=_fonte(100), fill=cor, anchor="mm")
-    d.text((W // 2, 1180), config.link_canal.replace("https://", ""), font=_fonte(50), fill=cartao.NAVY, anchor="mm")
+    for i, (txt, cor) in enumerate((("NÃO PERCAS NADA", cartao.NAVY), ("GRUPO FACEBOOK", cartao.NAVY), ("+ TELEGRAM", cartao.VERMELHO))):
+        d.text((W // 2, 380 + i * 115), txt, font=_fonte(84), fill=cor, anchor="mm")
+    d.text((W // 2, 1180), "Pechincha PT", font=_fonte(50), fill=cartao.NAVY, anchor="mm")
 
     def frame(t, dur):
         img = fundo.copy()
         dd = ImageDraw.Draw(img)
         b = int(abs(np.sin(t * 5)) * 30)                      # botão a "respirar"
         dd.rounded_rectangle((140 - b // 2, 830 - b // 2, W - 140 + b // 2, 1030 + b // 2), radius=70, fill=cartao.NAVY)
-        dd.text((W // 2, 930), "LINK NO PERFIL", font=_fonte(72), fill=cartao.AMARELO, anchor="mm")
+        dd.text((W // 2, 930), "LINK NOS COMENTÁRIOS", font=_fonte(52), fill=cartao.AMARELO, anchor="mm")
         return img
     return frame
 
@@ -417,10 +417,8 @@ def _cenas(formato: str, itens: list[dict], rnd) -> list:
     if _MASC is None:
         _MASC = _mascara(900, 900, 50)
     fim = (_cena_fim(), rnd.choice([
-        "Os melhores descontos da Amazon estão no nosso Telegram. Link no perfil!",
-        "Mais no Telegram. Link no perfil!",
-        "Queres mais? Telegram, link no perfil!",
-        "As próximas saem primeiro no Telegram. Link no perfil!"]))
+        "Link nos comentários. Entra já no grupo de Facebook e no Telegram para não perderes nada!",
+        "Os links estão nos comentários. Entra no grupo e no Telegram para não perderes nada!"]))
     itens = sorted(itens, key=lambda p: p["desconto"] or 0)
     melhor = itens[-1]
     nome = lambda p: _nome_curto(p["titulo"])
@@ -575,6 +573,18 @@ def _facebook(video: bytes, legenda: str) -> str:
     return s["video_id"]
 
 
+COMENTARIO = ("🔗 Links para não perderes nada:\n👥 Grupo do Facebook: {g}\n📲 Telegram (as promoções chegam lá primeiro): {t}")
+
+
+def _comentar(obj_id: str, ig: bool = False):
+    from .publicador import _graph
+    try:
+        _graph("POST", f"{obj_id}/comments", data={"message": COMENTARIO.format(g=FB_GRUPO, t=config.link_canal),
+                                                    "access_token": config.fb_page_token})
+    except Exception as e:
+        log.warning("comentário com links (%s): %s", "ig" if ig else "fb", e)
+
+
 TAGS = "#promoções #descontos #pechinchas #portugal #poupar #ofertas"
 
 
@@ -624,14 +634,17 @@ def publicar_auto(forcar: bool = False, formato: str | None = None) -> str:
             res["facebook_id"] = _facebook(video, f"{titulo}\n\n{resumo}\n\n👥 Junta-te ao grupo: {FB_GRUPO}\n"
                                                   f"📲 Chegam primeiro ao Telegram: {config.link_canal}\n\n{TAGS}")
             res["facebook"] = "ok"
+            time.sleep(20)
+            _comentar(res["facebook_id"])
         except Exception as e:
             res["facebook"] = str(e)[:120]
             db.registar_erro("facebook", f"reel: {e}")
     if config.tem_instagram and "instagram" in config.redes:
         try:
             res["instagram_id"] = _instagram(video, f"{titulo}\n\n{resumo}\n\n📲 As promoções chegam primeiro ao nosso "
-                                                    f"Telegram — link no perfil!\n\n{TAGS}")
+                                                    f"Telegram e grupo do Facebook — links nos comentários!\n\n{TAGS}")
             res["instagram"] = "ok"
+            _comentar(res["instagram_id"], ig=True)
         except Exception as e:
             res["instagram"] = str(e)[:120]
             db.registar_erro("instagram", f"reel: {e}")
