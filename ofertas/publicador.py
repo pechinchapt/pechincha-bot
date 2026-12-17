@@ -64,11 +64,34 @@ def _foto_facebook(imagem: bytes, mensagem: str, publicar: bool) -> dict:
 
 
 def _url_da_foto(foto_id: str) -> str:
-    d = _graph("GET", foto_id, params={"fields": "images", "access_token": config.fb_page_token})
-    imgs = sorted(d.get("images") or [], key=lambda i: i.get("width", 0), reverse=True)
-    if not imgs:
-        raise RuntimeError("o Facebook não devolveu o endereço da imagem")
-    return imgs[0]["source"]
+    # fotos "não publicadas" às vezes demoram uns segundos a existir do lado da Meta
+    ultimo = None
+    for tentativa in range(6):
+        try:
+            d = _graph("GET", foto_id, params={"fields": "images", "access_token": config.fb_page_token})
+            imgs = sorted(d.get("images") or [], key=lambda i: i.get("width", 0), reverse=True)
+            if imgs:
+                return imgs[0]["source"]
+        except RuntimeError as e:
+            ultimo = e
+        time.sleep(3 + tentativa * 2)
+    raise ultimo or RuntimeError("o Facebook não devolveu o endereço da imagem")
+
+
+def _url_publico(imagem: bytes) -> str:
+    """URL público da imagem para o Instagram: tenta pela Meta; se falhar, põe-na no GitHub (raw)."""
+    try:
+        f = _foto_facebook(imagem, "", publicar=False)
+        return _url_da_foto(f["id"])
+    except RuntimeError as e:
+        if not (config.github_token and config.github_repo):
+            raise
+        import hashlib
+        from . import site
+        nome = "ig/" + hashlib.sha1(imagem).hexdigest()[:16] + ".jpg"
+        site._enviar(nome, imagem, {})
+        log.info("Imagem do Instagram servida pelo GitHub (a Meta falhou: %s)", e)
+        return f"https://raw.githubusercontent.com/{config.github_repo}/main/{nome}"
 
 
 def _instagram(url_imagem: str, legenda: str) -> str:
@@ -76,7 +99,11 @@ def _instagram(url_imagem: str, legenda: str) -> str:
                data={"image_url": url_imagem, "caption": legenda, "access_token": config.fb_page_token})
     cid = c["id"]
     for _ in range(20):                      # o Instagram processa a imagem antes de publicar
-        st = _graph("GET", cid, params={"fields": "status_code", "access_token": config.fb_page_token})
+        try:
+            st = _graph("GET", cid, params={"fields": "status_code", "access_token": config.fb_page_token})
+        except RuntimeError:
+            time.sleep(3)
+            continue
         if st.get("status_code") == "FINISHED":
             break
         if st.get("status_code") == "ERROR":
@@ -109,7 +136,11 @@ def facebook_e_instagram(o: Oferta, imagem: bytes, redes: list[str]) -> dict:
             return res
     if quer_ig and foto_id:
         try:
-            _instagram(_url_da_foto(foto_id), textos.instagram(o))
+            try:
+                url_ig = _url_da_foto(foto_id)
+            except RuntimeError:
+                url_ig = _url_publico(imagem)
+            _instagram(url_ig, textos.instagram(o))
             res["instagram"] = "ok"
         except Exception as e:
             res["instagram"] = str(e)
@@ -197,13 +228,16 @@ async def publicar_top10(bot: Bot, itens: list[dict]) -> dict:
 def publicar_story(imagem: bytes) -> str:
     if not config.tem_instagram:
         raise RuntimeError("Instagram não está ligado")
-    f = _foto_facebook(imagem, "", publicar=False)     # só para ter um URL público da imagem
-    url = _url_da_foto(f["id"])
+    url = _url_publico(imagem)
     c = _graph("POST", f"{config.ig_user_id}/media",
                data={"image_url": url, "media_type": "STORIES", "access_token": config.fb_page_token})
     cid = c["id"]
     for _ in range(20):
-        st = _graph("GET", cid, params={"fields": "status_code", "access_token": config.fb_page_token})
+        try:
+            st = _graph("GET", cid, params={"fields": "status_code", "access_token": config.fb_page_token})
+        except RuntimeError:
+            time.sleep(3)
+            continue
         if st.get("status_code") == "FINISHED":
             break
         if st.get("status_code") == "ERROR":
