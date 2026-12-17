@@ -9,7 +9,7 @@ PAGINA = r"""<!doctype html>
 :root{--bg:#0f1117;--pn:#171a23;--pn2:#1f2330;--ln:#2a2f3d;--tx:#e9ebf1;--mu:#8e95a7;--am:#ffcc00;--vd:#2ecc71;--vm:#ff5c5c;--az:#4aa3ff}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
 a{color:var(--az)}button,input,select,textarea{font:inherit;color:inherit}
-.app{display:grid;grid-template-columns:220px 1fr;min-height:100vh}
+.app{display:grid;grid-template-columns:200px minmax(0,1fr);min-height:100vh}
 nav{background:var(--pn);border-right:1px solid var(--ln);padding:18px 12px;position:sticky;top:0;height:100vh}
 .logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:17px;margin:0 6px 22px}
 .logo b{background:var(--am);color:#111;border-radius:10px;width:34px;height:34px;display:grid;place-items:center;font-size:20px}
@@ -17,7 +17,7 @@ nav button{display:flex;width:100%;gap:10px;align-items:center;background:none;b
 nav button.on,nav button:hover{background:var(--pn2);color:var(--tx)}
 nav .cnt{margin-left:auto;background:var(--am);color:#111;border-radius:10px;padding:0 7px;font-size:12px;font-weight:700}
 .estado{margin:18px 6px 0;font-size:12px;color:var(--mu)}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;background:var(--vm)}.dot.ok{background:var(--vd)}
-main{padding:26px 30px;max-width:1150px}
+main{padding:22px 28px;max-width:1200px}
 h1{font-size:22px;margin:0 0 4px}h2{font-size:15px;margin:0 0 12px}.sub{color:var(--mu);margin:0 0 20px}
 .grid{display:grid;gap:14px}.g4{grid-template-columns:repeat(4,1fr)}.g2{grid-template-columns:1fr 1fr}
 .subc{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap}.subc .info{flex:1;min-width:220px}.subc .preco{font-size:22px;font-weight:800;white-space:nowrap}.subc .acoes{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
@@ -41,6 +41,9 @@ table{width:100%;border-collapse:collapse}td,th{padding:9px 8px;border-bottom:1p
 .tag.ok{background:#173a26;color:var(--vd)}.tag.no{background:#3a1717;color:var(--vm)}.tag.am{background:#3a3217;color:var(--am)}
 .msg{padding:10px 12px;border-radius:9px;margin:6px 0;background:var(--pn2)}.msg.ok{border-left:3px solid var(--vd)}.msg.no{border-left:3px solid var(--vm)}
 .toast{position:fixed;right:20px;bottom:20px;background:var(--pn2);border:1px solid var(--ln);padding:12px 16px;border-radius:10px;display:none;max-width:380px;z-index:9}
+.subtabs{display:flex;gap:4px;margin:0 0 18px;border-bottom:1px solid var(--ln);overflow-x:auto;scrollbar-width:none}.subtabs:empty{display:none}
+.subtabs button{background:none;border:0;border-bottom:2px solid transparent;color:var(--mu);padding:8px 14px;font:inherit;font-size:14px;cursor:pointer;white-space:nowrap;margin-bottom:-1px}
+.subtabs button:hover{color:var(--tx)}.subtabs button.on{color:var(--tx);border-bottom-color:var(--am);font-weight:600}
 .sec{display:none}.sec.on{display:block}.mu{color:var(--mu)}.small{font-size:12px}
 .integ{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:end}
 .prev{display:grid;grid-template-columns:260px 1fr;gap:16px}.prev img{width:100%;border-radius:10px}
@@ -63,31 +66,21 @@ nav .cnt.alerta{background:var(--vm);color:#fff}
 .acc.fechado>h2:after{transform:rotate(-90deg)}.acc.fechado>.corpo{display:none}.acc>.corpo{margin-top:12px}
 @media(max-width:820px){nav{flex-wrap:nowrap!important;overflow-x:auto;position:sticky!important;top:0;z-index:5;padding:8px!important}nav button{white-space:nowrap}nav .grp{display:none}nav button{flex:0 0 auto;padding:8px 10px}.g5k{grid-template-columns:1fr 1fr}}
 .chk{display:flex;gap:8px;align-items:center;margin:8px 0}.chk input{width:auto}
-@media(max-width:820px){.app{grid-template-columns:1fr}nav{position:static;height:auto;display:flex;flex-wrap:wrap;gap:4px}nav button{width:auto}.logo,.estado{display:none}.g4{grid-template-columns:1fr 1fr}.g2,.prev{grid-template-columns:1fr}main{padding:16px}}
+@media(max-width:820px){.app{grid-template-columns:minmax(0,1fr)}main{padding:14px!important}nav{position:static;height:auto;display:flex;flex-wrap:wrap;gap:4px}nav button{width:auto}.logo,.estado{display:none}.g4{grid-template-columns:1fr 1fr}.g2,.prev{grid-template-columns:1fr}main{padding:16px}}
 </style>
 </head>
 <body>
 <div class="app">
 <nav>
   <div class="logo"><b>P</b>Pechincha PT</div>
-  <div class="grp">Operação</div>
-  <button data-s="inicio" class="on">🏠 Início</button>
-  <button data-s="adicionar">➕ Adicionar links</button>
-  <button data-s="fila">📋 Fila <span class="cnt" id="nFila">0</span></button>
-  <button data-s="publicadas">✅ Publicadas</button>
-  <div class="grp">Crescimento</div>
-  <button data-s="cresc">📈 Crescimento</button>
-  <button data-s="redes">📈 Redes sociais</button>
-  <button data-s="marketing">🎯 Marketing</button>
-  <button data-s="notas">📝 Notas</button>
-  <div class="grp">Configuração</div>
-  <button data-s="integracoes">🔌 Integrações <span class="cnt alerta" id="nInt" style="display:none"></span></button>
-  <button data-s="subs">💳 Subscrições</button>
-  <button data-s="definicoes">⚙️ Definições</button>
-  <button data-s="diagnostico">🩺 Diagnóstico</button>
+  <button data-g="inicio" class="on">🏠 Início</button>
+  <button data-g="pub">📦 Publicações <span class="cnt" id="nFila">0</span></button>
+  <button data-g="cresc">📈 Crescimento</button>
+  <button data-g="conf">⚙️ Definições <span class="cnt alerta" id="nInt" style="display:none"></span></button>
   <div class="estado" style="display:none"><div><span class="dot" id="dBot"></span><span id="tBot">Bot</span></div><div style="margin-top:6px" id="tPausa"></div></div>
 </nav>
 <main>
+<div class="subtabs" id="subtabs"></div>
 
 <section class="sec on" id="s-inicio">
   <div class="row" style="justify-content:space-between;align-items:flex-start"><div><h1>Olá 👋</h1><p class="sub" id="resumo">A carregar…</p></div>
@@ -101,7 +94,6 @@ nav .cnt.alerta{background:var(--vm);color:#fff}
     <div class="card kpi"><div class="n" id="kSeg">–</div><div class="l">seguidores FB · IG</div></div>
     <div class="card kpi"><div class="n" id="kVendas">–</div><div class="l">vendas (missão 10 em 30 dias)</div></div>
   </div>
-  <div class="card" style="margin-top:14px"><h2>🖱️ Cliques no site (tempo real)</h2><div id="cliques" class="sub">A carregar…</div></div>
   <div class="card" style="margin-top:14px"><h2>⚡ Ações rápidas</h2><div class="row">
     <button class="btn" onclick="ir('adicionar')">➕ Adicionar links</button>
     <button class="btn" onclick="if(confirm('Publicar e fixar o Top 10 de hoje no canal?'))acao('/api/top10',{},null)">🏆 Publicar Top 10</button>
@@ -372,7 +364,14 @@ const eur=v=>v==null?'':v.toFixed(2).replace('.',',')+' €';
 function toast(t,ms=3500){const el=$('toast');el.textContent=t;el.style.display='block';clearTimeout(el._t);el._t=setTimeout(()=>el.style.display='none',ms)}
 async function api(url,dados){const r=await fetch(url,dados===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(dados)});const j=await r.json();if(!r.ok||j.erro)throw new Error(j.erro||'erro');return j}
 async function acao(url,dados,ok){try{const j=await api(url,dados);toast(j.mensagem||ok||'Feito ✅');carregar()}catch(e){toast('❌ '+e.message,6000)}}
-document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.sec').forEach(s=>s.classList.toggle('on',s.id==='s-'+b.dataset.s));if(b.dataset.s==='diagnostico')diagnostico();if(b.dataset.s==='cresc')crescimento().catch(e=>toast('❌ '+e.message))});
+const GRUPOS={inicio:[['inicio','Resumo'],['notas','Notas']],pub:[['adicionar','Adicionar links'],['fila','Fila'],['publicadas','Publicadas']],cresc:[['cresc','Membros e site'],['redes','Redes sociais'],['marketing','Marketing']],conf:[['integracoes','Ligações'],['definicoes','Publicação'],['subs','Custos'],['diagnostico','Diagnóstico']]};
+function grupoDe(sec){return Object.keys(GRUPOS).find(g=>GRUPOS[g].some(x=>x[0]===sec))||'inicio'}
+function mostrar(sec){const g=grupoDe(sec);document.querySelectorAll('nav button[data-g]').forEach(x=>x.classList.toggle('on',x.dataset.g===g));
+$('subtabs').innerHTML=GRUPOS[g].length>1?GRUPOS[g].map(([id,n])=>`<button class="${id===sec?'on':''}" onclick="mostrar('${id}')">${n}</button>`).join(''):'';
+document.querySelectorAll('.sec').forEach(s=>s.classList.toggle('on',s.id==='s-'+sec));
+if(sec==='diagnostico')diagnostico();if(sec==='cresc')crescimento().catch(e=>toast('❌ '+e.message));window.scrollTo(0,0)}
+document.querySelectorAll('nav button[data-g]').forEach(b=>b.onclick=()=>mostrar(GRUPOS[b.dataset.g][0][0]));
+mostrar('inicio');
 
 function barras(el,pares,cor){const max=Math.max(1,...pares.map(p=>p[1]));const w=100/pares.length;
   el.innerHTML='<svg viewBox="0 0 100 46" style="width:100%;height:150px">'+pares.map((p,i)=>{const h=p[1]/max*34;return `<rect x="${i*w+w*.18}" y="${38-h}" width="${w*.64}" height="${h}" rx="1" fill="${cor}"><title>${esc(p[0])}: ${p[1]}</title></rect><text x="${i*w+w/2}" y="44.5" font-size="3.2" fill="#8e95a7" text-anchor="middle">${esc(p[0])}</text><text x="${i*w+w/2}" y="${36-h}" font-size="3.4" fill="#e9ebf1" text-anchor="middle">${p[1]||''}</text>`}).join('')+'</svg>'}
@@ -527,7 +526,7 @@ $('crP').innerHTML=d.top.length?'<ol style="margin:0;padding-left:18px">'+d.top.
 document.querySelectorAll('#crDias button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#crDias button').forEach(x=>x.classList.toggle('on',x===b));CRD=+b.dataset.d;crescimento().catch(e=>toast('❌ '+e.message))});
 setInterval(()=>{if(document.getElementById('s-cresc').classList.contains('on'))crescimento().catch(()=>{})},60000);
 function crEsc(t){return String(t??'').replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]))}
-function ir(sec){const b=document.querySelector(`nav button[data-s="${sec}"]`);if(b)b.click();window.scrollTo(0,0)}
+function ir(sec){mostrar(sec)}
 const _accFeito={};
 function acordeao(sec){const el=$('s-'+sec);if(!el)return;el.querySelectorAll(':scope .card').forEach((c,i)=>{if(c.dataset.acc)return;const h=c.querySelector(':scope>h2');if(!h||c.classList.contains('kpi'))return;
   const corpo=document.createElement('div');corpo.className='corpo';while(h.nextSibling)corpo.appendChild(h.nextSibling);c.appendChild(corpo);c.classList.add('acc');c.dataset.acc=1;h.onclick=()=>c.classList.toggle('fechado')})}
