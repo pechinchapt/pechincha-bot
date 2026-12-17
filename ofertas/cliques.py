@@ -27,14 +27,14 @@ def _ler() -> dict:
 def registar(dados: dict, ip: str = "") -> bool:
     uid = str(dados.get("u") or "")[:60]
     titulo = str(dados.get("t") or "")[:90]
-    tipo = "telegram" if uid == "telegram" else "produto"
+    tipo = {"telegram": "telegram", "visita": "visita"}.get(uid, "produto")
     anuncio = bool(dados.get("a"))
     if not uid:
         return False
     # limite simples contra abusos: 1 clique por IP+produto a cada 5 s (o IP não é guardado)
     chave = f"{ip}|{uid}"
     t = agora().timestamp()
-    if t - _ULTIMOS.get(chave, 0) < 5:
+    if t - _ULTIMOS.get(chave, 0) < (1800 if tipo == "visita" else 5):
         return False
     _ULTIMOS[chave] = t
     if len(_ULTIMOS) > 5000:
@@ -43,7 +43,10 @@ def registar(dados: dict, ip: str = "") -> bool:
     with _TRANCA:
         d = _ler()
         x = d.setdefault(dia, {"total": 0, "anuncio": 0, "telegram": 0, "telegram_anuncio": 0, "produtos": {}})
-        if tipo == "telegram":
+        if tipo == "visita":
+            x["visitas"] = x.get("visitas", 0) + 1
+            x["visitas_anuncio"] = x.get("visitas_anuncio", 0) + anuncio
+        elif tipo == "telegram":
             x["telegram"] += 1
             x["telegram_anuncio"] += anuncio
         else:

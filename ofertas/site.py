@@ -238,15 +238,25 @@ def _url_cliques() -> str:
 
 
 def _js_cliques() -> str:
+    """Conta visitas e cliques (anónimo) e, a quem vem do anúncio, troca o convite do Telegram pelo link "Anúncio Facebook"."""
     u = _url_cliques()
     if not u:
         return ""
-    return ("<script>(function(){var U=" + json.dumps(u) + ",a=0;try{if(/fbclid|utm_/.test(location.search))sessionStorage.setItem('an','1');"
-            "a=sessionStorage.getItem('an')?1:0}catch(e){a=/fbclid|utm_/.test(location.search)?1:0}"
+    try:
+        from . import convites
+        lan = convites.link_de("Anúncio Facebook")
+    except Exception:
+        lan = ""
+    return ("<script>(function(){var U=" + json.dumps(u) + ",LA=" + json.dumps(lan) + ",a=0;"
+            "try{if(/fbclid|utm_/.test(location.search))sessionStorage.setItem('an','1');a=sessionStorage.getItem('an')?1:0}"
+            "catch(e){a=/fbclid|utm_/.test(location.search)?1:0}"
+            "function env(o){var d=JSON.stringify(o);try{navigator.sendBeacon?navigator.sendBeacon(U,new Blob([d],{type:'text/plain'})):"
+            "fetch(U,{method:'POST',body:d,keepalive:true,mode:'no-cors'})}catch(x){}}"
+            "if(a&&LA)document.querySelectorAll('a[href*=\"t.me/\"]').forEach(function(l){l.href=LA});"
+            "env({u:'visita',a:a});"
             "document.addEventListener('click',function(e){var l=e.target.closest&&e.target.closest('a');if(!l)return;"
-            "var u=l.getAttribute('data-u'),t='';if(!u&&/t\\.me\\//.test(l.href))u='telegram';if(!u)return;"
-            "var h=l.querySelector('h3,.x div');t=h?h.textContent:'';var d=JSON.stringify({u:u,t:t.slice(0,90),a:a});"
-            "try{navigator.sendBeacon?navigator.sendBeacon(U,new Blob([d],{type:'text/plain'})):fetch(U,{method:'POST',body:d,keepalive:true,mode:'no-cors'})}catch(x){}},true)})()</script>")
+            "var u=l.getAttribute('data-u');if(!u&&/t\\.me\\//.test(l.href))u='telegram';if(!u)return;"
+            "var h=l.querySelector('h3,.x div');env({u:u,t:(h?h.textContent:'').slice(0,90),a:a})},true)})()</script>")
 
 
 def _pagina(pubs: list[dict], top: list[dict]) -> str:

@@ -22,7 +22,7 @@ import requests
 from . import canais, cartao, db, marketing, motor, redes, textos
 from . import site as site_web
 from . import servidor
-from . import subscricoes, cliques
+from . import subscricoes, cliques, crescimento
 from . import convites
 from .config import DATA_DIR, agora, config, gravar_env
 
@@ -248,6 +248,10 @@ class _Handler(BaseHTTPRequestHandler):
                 chaves = ("ofertas.canais", "ofertas.motor", "ofertas.publicador", "ofertas.ocr", "ERROR", "WARNING")
                 linhas = [l for l in txt if any(k in l for k in chaves) and "apscheduler" not in l][-300:]
             self._json({"linhas": linhas})
+        elif self.path.startswith("/api/crescimento"):
+            from urllib.parse import parse_qs, urlparse
+            q = parse_qs(urlparse(self.path).query)
+            self._json(crescimento.dados(int((q.get("dias") or ["30"])[0])))
         elif self.path == "/api/diagnostico":
             self._json(_correr(motor.diagnostico))
         elif self.path.startswith("/api/previa/"):

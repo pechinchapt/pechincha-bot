@@ -22,6 +22,12 @@ h1{font-size:22px;margin:0 0 4px}h2{font-size:15px;margin:0 0 12px}.sub{color:va
 .grid{display:grid;gap:14px}.g4{grid-template-columns:repeat(4,1fr)}.g2{grid-template-columns:1fr 1fr}
 .subc{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap}.subc .info{flex:1;min-width:220px}.subc .preco{font-size:22px;font-weight:800;white-space:nowrap}.subc .acoes{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 .subc.cancelada{opacity:.5}.g3s{grid-template-columns:repeat(3,1fr)}.g2f{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px}@media(max-width:700px){.g3s,.g2f{grid-template-columns:1fr}}
+.crk{grid-template-columns:repeat(5,1fr);margin:14px 0}.crg{grid-template-columns:1.6fr 1fr;gap:14px}.crg .card h2{margin:0 0 10px;font-size:14px;color:var(--mu);font-weight:600}
+.cv{position:relative;height:250px}.crf{grid-template-columns:1fr 1fr;gap:24px}.crh{font-size:14px;margin:0 0 10px}.crh .dot,.crt .dot{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:8px}.fl{margin:0 0 9px}.fl .t{display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px}.fl .t span{color:var(--mu)}.fl .b{height:10px;border-radius:5px;background:var(--pn2);overflow:hidden}.fl .b i{display:block;height:100%;border-radius:5px}@media(max-width:820px){.crf{grid-template-columns:1fr}}.kpi .n.vd{color:var(--vd)}.kpi .n.vm{color:var(--vm)}
+.seg{display:inline-flex;background:var(--pn);border:1px solid var(--ln);border-radius:10px;padding:3px}.seg button{background:none;border:0;color:var(--mu);padding:6px 12px;border-radius:7px;cursor:pointer;font:inherit;font-size:13px}.seg button.on{background:var(--pn2);color:var(--tx)}
+.crt{width:100%;border-collapse:collapse;font-size:13px}.crt th{text-align:left;color:var(--mu);font-weight:600;padding:8px;border-bottom:1px solid var(--ln)}.crt td{padding:9px 8px;border-bottom:1px solid var(--ln)}.crt td:not(:first-child),.crt th:not(:first-child){text-align:right}
+.crt .dot{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:8px;vertical-align:middle}
+@media(max-width:1100px){.crk{grid-template-columns:repeat(3,1fr)}.crg{grid-template-columns:1fr}}@media(max-width:620px){.crk{grid-template-columns:1fr 1fr}}
 .card{background:var(--pn);border:1px solid var(--ln);border-radius:14px;padding:16px}
 .kpi .n{font-size:28px;font-weight:800}.kpi .l{color:var(--mu);font-size:12px}
 .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
@@ -70,6 +76,7 @@ nav .cnt.alerta{background:var(--vm);color:#fff}
   <button data-s="fila">📋 Fila <span class="cnt" id="nFila">0</span></button>
   <button data-s="publicadas">✅ Publicadas</button>
   <div class="grp">Crescimento</div>
+  <button data-s="cresc">📈 Crescimento</button>
   <button data-s="redes">📈 Redes sociais</button>
   <button data-s="marketing">🎯 Marketing</button>
   <button data-s="notas">📝 Notas</button>
@@ -308,6 +315,29 @@ https://amzn.eu/d/abc Fritadeira de ar 5,5L -34% cupão PROMO5"></textarea>
   <div id="lNotas" style="margin-top:12px"></div></div>
 </section>
 
+<section class="sec" id="s-cresc">
+  <div class="row" style="justify-content:space-between;align-items:flex-end"><div><h1>Crescimento</h1><p class="sub">De onde vêm os membros, quem sai e o que o site gera. Atualiza sozinho.</p></div>
+    <div class="seg" id="crDias"><button data-d="7">7 dias</button><button data-d="30" class="on">30 dias</button><button data-d="90">90 dias</button></div></div>
+  <div class="grid crk">
+    <div class="card kpi"><div class="n" id="crM">–</div><div class="l">membros no Telegram</div></div>
+    <div class="card kpi"><div class="n vd" id="crE">–</div><div class="l">entradas · 7 dias</div></div>
+    <div class="card kpi"><div class="n vm" id="crS">–</div><div class="l">saídas · 7 dias</div></div>
+    <div class="card kpi"><div class="n" id="crC">–</div><div class="l">cliques em promoções · 7 dias</div></div>
+    <div class="card kpi"><div class="n" id="crT">–</div><div class="l">site → Telegram <span id="crTs"></span></div></div>
+  </div>
+  <div class="card" style="margin-bottom:14px"><h2 style="margin:0 0 4px">Funil do site <span class="sub" id="crFp" style="font-weight:400"></span></h2>
+    <p class="sub" style="margin:0 0 12px">Quem chega ao site, carrega numa promoção, carrega no botão do Telegram e entra no canal. Quem vem do anúncio é identificado pelo código que o Facebook põe no link.</p>
+    <div class="grid crf"><div><h3 class="crh"><span class="dot" style="background:#ffcc00"></span>Vindos do anúncio</h3><div id="crFa"></div></div><div><h3 class="crh"><span class="dot" style="background:#4aa3ff"></span>Outras visitas</h3><div id="crFo"></div></div></div></div>
+  <div class="grid crg">
+    <div class="card"><h2>Membros no Telegram</h2><div class="cv"><canvas id="chM"></canvas></div></div>
+    <div class="card"><h2>Origem dos membros</h2><div class="cv"><canvas id="chO"></canvas></div></div>
+    <div class="card"><h2>Entradas por dia e por origem</h2><div class="cv"><canvas id="chE"></canvas></div></div>
+    <div class="card"><h2>Visitas e cliques no site</h2><div class="cv"><canvas id="chC"></canvas></div></div>
+  </div>
+  <div class="card" style="margin-top:14px"><h2>Links de convite</h2><div style="overflow-x:auto"><table class="crt"><thead><tr><th>Origem</th><th>Hoje</th><th>7 dias</th><th>Total</th><th>Saídas</th><th>Ficaram</th><th>Retenção</th></tr></thead><tbody id="crL"></tbody></table></div></div>
+  <div class="card" style="margin-top:14px"><h2>Promoções mais clicadas hoje</h2><div id="crP" class="sub"></div></div>
+</section>
+
 <section class="sec" id="s-subs">
   <h1>Subscrições e custos</h1><p class="sub">Tudo o que o negócio paga, quanto e onde cancelar. O botão "Cancelar" abre a página do serviço com as instruções — o cancelamento é feito lá por ti.</p>
   <div class="grid g3s">
@@ -342,7 +372,7 @@ const eur=v=>v==null?'':v.toFixed(2).replace('.',',')+' €';
 function toast(t,ms=3500){const el=$('toast');el.textContent=t;el.style.display='block';clearTimeout(el._t);el._t=setTimeout(()=>el.style.display='none',ms)}
 async function api(url,dados){const r=await fetch(url,dados===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(dados)});const j=await r.json();if(!r.ok||j.erro)throw new Error(j.erro||'erro');return j}
 async function acao(url,dados,ok){try{const j=await api(url,dados);toast(j.mensagem||ok||'Feito ✅');carregar()}catch(e){toast('❌ '+e.message,6000)}}
-document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.sec').forEach(s=>s.classList.toggle('on',s.id==='s-'+b.dataset.s));if(b.dataset.s==='diagnostico')diagnostico()});
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.sec').forEach(s=>s.classList.toggle('on',s.id==='s-'+b.dataset.s));if(b.dataset.s==='diagnostico')diagnostico();if(b.dataset.s==='cresc')crescimento().catch(e=>toast('❌ '+e.message))});
 
 function barras(el,pares,cor){const max=Math.max(1,...pares.map(p=>p[1]));const w=100/pares.length;
   el.innerHTML='<svg viewBox="0 0 100 46" style="width:100%;height:150px">'+pares.map((p,i)=>{const h=p[1]/max*34;return `<rect x="${i*w+w*.18}" y="${38-h}" width="${w*.64}" height="${h}" rx="1" fill="${cor}"><title>${esc(p[0])}: ${p[1]}</title></rect><text x="${i*w+w/2}" y="44.5" font-size="3.2" fill="#8e95a7" text-anchor="middle">${esc(p[0])}</text><text x="${i*w+w/2}" y="${36-h}" font-size="3.4" fill="#e9ebf1" text-anchor="middle">${p[1]||''}</text>`}).join('')+'</svg>'}
@@ -471,6 +501,32 @@ function renderSite(){const S=E.site||{};$('iSite').innerHTML=S.ligado?'<span cl
   $('iHc').innerHTML=E.healthcheck?'<span class="tag ok">ligado</span>':'<span class="tag">por ligar</span>'}
 async function siteLigar(){try{const j=await api('/api/site/ligar',{token:$('siteToken').value});$('siteToken').value='';toast('✅ Site criado: '+j.url,9000);carregar()}catch(e){toast('❌ '+e.message,8000)}}
 
+
+const CORES=['#ffcc00','#4aa3ff','#2ecc71','#ff8a4c','#b37dff','#ff5c8a','#3dd9c5','#8e95a7'];let CRD=30,CH={};
+function crFmt(d){return d.slice(8,10)+'/'+d.slice(5,7)}
+function crChart(id,cfg){if(CH[id])CH[id].destroy();CH[id]=new Chart(document.getElementById(id),cfg)}
+async function crescimento(){if(!window.Chart){await new Promise((ok,er)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js';s.onload=ok;s.onerror=er;document.head.appendChild(s)})}
+const d=await api('/api/crescimento?dias='+CRD),k=d.kpi,lb=d.datas.map(crFmt);
+$('crM').textContent=k.membros??'–';$('crE').textContent='+'+k.entradas7;$('crS').textContent='−'+k.saidas7;$('crC').textContent=k.cliques7;
+$('crT').textContent=k.conversao_site==null?'–':k.conversao_site+'%';$('crTs').textContent=k.tg7?`(${k.tg7} cliques no botão)`:'(sem cliques ainda)';
+Chart.defaults.color='#8e95a7';Chart.defaults.borderColor='#2a2f3d';Chart.defaults.font.family='Inter,system-ui,sans-serif';
+const base={responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},plugins:{legend:{labels:{boxWidth:10,boxHeight:10,useBorderRadius:true,borderRadius:3}},tooltip:{backgroundColor:'#1f2330',borderColor:'#2a2f3d',borderWidth:1,padding:10}},scales:{x:{grid:{display:false},ticks:{maxTicksLimit:10}},y:{beginAtZero:true,ticks:{precision:0}}}};
+const g=document.getElementById('chM').getContext('2d'),gr=g.createLinearGradient(0,0,0,250);gr.addColorStop(0,'rgba(255,204,0,.35)');gr.addColorStop(1,'rgba(255,204,0,0)');
+crChart('chM',{type:'line',data:{labels:lb,datasets:[{label:'Membros',data:d.membros,borderColor:'#ffcc00',backgroundColor:gr,fill:true,tension:.3,pointRadius:0,pointHoverRadius:4,spanGaps:true}]},options:{...base,plugins:{...base.plugins,legend:{display:false}}}});
+const orig=Object.entries(d.por_origem).sort((a,b)=>b[1].reduce((x,y)=>x+y,0)-a[1].reduce((x,y)=>x+y,0));
+crChart('chE',{type:'bar',data:{labels:lb,datasets:[...orig.map(([n,v],i)=>({label:n,data:v,backgroundColor:CORES[i%8],borderRadius:3,stack:'e'})),{label:'Saídas',data:d.saidas.map(x=>-x),backgroundColor:'#ff5c5c55',borderRadius:3,stack:'e'}]},options:{...base,scales:{...base.scales,x:{...base.scales.x,stacked:true},y:{...base.scales.y,stacked:true,beginAtZero:true}}}});
+const tot=orig.map(([n,v])=>[n,v.reduce((x,y)=>x+y,0)]).filter(x=>x[1]>0);
+crChart('chO',{type:'doughnut',data:{labels:tot.length?tot.map(x=>x[0]):['Sem entradas no período'],datasets:[{data:tot.length?tot.map(x=>x[1]):[1],backgroundColor:tot.length?tot.map((_,i)=>CORES[orig.findIndex(o=>o[0]===tot[i][0])%8]):['#2a2f3d'],borderWidth:0}]},options:{responsive:true,maintainAspectRatio:false,cutout:'68%',plugins:{legend:{position:'bottom',labels:{boxWidth:10,boxHeight:10}},tooltip:{enabled:!!tot.length}}}});
+crChart('chC',{data:{labels:lb,datasets:[{type:'bar',label:'Visitas',data:d.cliques.visitas,backgroundColor:'#3a4152',borderRadius:3},{type:'bar',label:'Cliques em promoções',data:d.cliques.produtos,backgroundColor:'#4aa3ff',borderRadius:3},{type:'bar',label:'Botão Telegram',data:d.cliques.telegram,backgroundColor:'#2ecc71',borderRadius:3},{type:'line',label:'Vindos do anúncio',data:d.cliques.anuncio,borderColor:'#ffcc00',pointRadius:0,tension:.3}]},options:base});
+const cor=Object.fromEntries(orig.map(([n],i)=>[n,CORES[i%8]]));
+$('crL').innerHTML=d.links.map(l=>`<tr><td><span class="dot" style="background:${cor[l.nome]||'#2a2f3d'}"></span>${crEsc(l.nome)}</td><td>${l.hoje}</td><td>${l.semana}</td><td><b>${l.entradas}</b></td><td>${l.saidas}</td><td>${l.liquido}</td><td>${l.retencao==null?'–':l.retencao+'%'}</td></tr>`).join('')||'<tr><td colspan="7">Ainda sem links de convite.</td></tr>';
+const fun=(f,c)=>{const et=[['Visitas ao site',f.visitas],['Carregaram numa promoção',f.promocoes],['Carregaram no botão Telegram',f.telegram],['Entraram no canal',f.membros]],m=Math.max(1,f.visitas);
+return et.map(([n,v],i)=>`<div class="fl"><div class="t">${n}<b>${v}${i&&et[0][1]?` <span>· ${Math.round(100*v/et[0][1])}%</span>`:''}</b></div><div class="b"><i style="width:${Math.max(v?3:0,100*v/m)}%;background:${c};opacity:${1-i*.18}"></i></div></div>`).join('')};
+$('crFa').innerHTML=fun(d.funil.anuncio,'#ffcc00');$('crFo').innerHTML=fun(d.funil.outros,'#4aa3ff');$('crFp').textContent='· últimos '+CRD+' dias';
+$('crP').innerHTML=d.top.length?'<ol style="margin:0;padding-left:18px">'+d.top.map(p=>`<li style="margin:4px 0">${crEsc(p.t)} — <b>${p.n}</b> cliques</li>`).join('')+'</ol>':'Ainda sem cliques hoje.'}
+document.querySelectorAll('#crDias button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#crDias button').forEach(x=>x.classList.toggle('on',x===b));CRD=+b.dataset.d;crescimento().catch(e=>toast('❌ '+e.message))});
+setInterval(()=>{if(document.getElementById('s-cresc').classList.contains('on'))crescimento().catch(()=>{})},60000);
+function crEsc(t){return String(t??'').replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]))}
 function ir(sec){const b=document.querySelector(`nav button[data-s="${sec}"]`);if(b)b.click();window.scrollTo(0,0)}
 const _accFeito={};
 function acordeao(sec){const el=$('s-'+sec);if(!el)return;el.querySelectorAll(':scope .card').forEach((c,i)=>{if(c.dataset.acc)return;const h=c.querySelector(':scope>h2');if(!h||c.classList.contains('kpi'))return;

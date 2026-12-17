@@ -6,7 +6,18 @@ import sqlite3
 from . import db
 from .config import agora, config
 
-RECOMENDADOS = ["Anúncio Facebook", "Bio Instagram", "Site", "Grupos Facebook", "Amigos e família"]
+RECOMENDADOS = ["Anúncio Facebook", "Bio Instagram", "Site", "Grupos Facebook", "Amigos e família", "Página Facebook"]
+
+
+def link_de(nome: str) -> str:
+    """Link de convite com este nome (vazio se não existir)."""
+    try:
+        for c in estado():
+            if c.get("nome") == nome and c.get("link"):
+                return c["link"]
+    except Exception:
+        pass
+    return ""
 
 
 def _conn():
