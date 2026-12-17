@@ -415,9 +415,9 @@ def _cenas(formato: str, itens: list[dict], rnd) -> list:
     if _MASC is None:
         _MASC = _mascara(900, 900, 50)
     fim = (_cena_fim(), rnd.choice([
-        "Segue o nosso Telegram, as promoções chegam lá primeiro. Link no perfil!",
-        "Queres mais assim? Entra no nosso canal do Telegram, link no perfil!",
-        "Estas voam. Para não perderes as próximas, segue o Telegram, link no perfil!"]))
+        "Mais no Telegram. Link no perfil!",
+        "Queres mais? Telegram, link no perfil!",
+        "As próximas saem primeiro no Telegram. Link no perfil!"]))
     itens = sorted(itens, key=lambda p: p["desconto"] or 0)
     melhor = itens[-1]
     nome = lambda p: _nome_curto(p["titulo"])
@@ -436,7 +436,7 @@ def _cenas(formato: str, itens: list[dict], rnd) -> list:
         return [(_cena_produto(p, 0, 0, esconder=True), f"Quanto achas que custa {nome(p)}? Escreve nos comentários. Três, dois, um."),
                 (_cena_produto(p, 0, 0), f"Só {_preco_falado(p['preco'])}! Menos {p.get('desconto')} por cento."), fim]
     if formato == "abaixo20":
-        cenas = [(_cena_gancho(melhor, len(itens)), rnd.choice(["Tudo isto abaixo de 20 euros!", "Prendas baratas? Tudo abaixo de 20 euros."]))]
+        cenas = [(_cena_gancho(melhor, len(itens)), rnd.choice(["Tudo abaixo de 20 euros!", "Prendas baratas, abaixo de 20 euros!"]))]
         for i, p in enumerate(itens, 1):
             cenas.append((_cena_produto(p, i, len(itens)), f"{nome(p)}, {_preco_falado(p['preco'])}."))
         return cenas + [fim]
@@ -444,11 +444,13 @@ def _cenas(formato: str, itens: list[dict], rnd) -> list:
                                         p=_preco_falado(melhor.get("preco")), k=len(itens))
     cenas = [(_cena_gancho(melhor, len(itens)), gancho)]
     for i, p in enumerate(itens, 1):
-        fala = ("E a melhor: " if i == len(itens) else "") + nome(p)
+        ult = i == len(itens)
+        fala = ("E a melhor: " if ult else "") + nome(p)
         if p.get("preco"):
-            fala += f" a {_preco_falado(p['preco'])}"
-        if p.get("desconto"):
-            fala += f", menos {p['desconto']} por cento."
+            fala += f", {_preco_falado(p['preco'])}"
+        if ult and p.get("desconto"):
+            fala += f", menos {p['desconto']} por cento"
+        fala += "."
         cenas.append((_cena_produto(p, i, len(itens)), fala))
     return cenas + [fim]
 
@@ -469,7 +471,7 @@ def gerar(itens: list[dict], semente: int | None = None, formato: str = "top3") 
         partes.append(np.concatenate([a, np.zeros(int(SR * dur) - len(a), np.float32)]))
         pal = fala.replace(" por cento", "%").split()
         pal = [w for w in pal if w]
-        pesos = np.array([len(w) + 2 for w in pal], float)
+        pesos = np.array([max(1, len(re.findall(r"[aeiouáéíóúâêôãõà]+", w.lower()))) + 0.3 for w in pal], float)
         fim_fala = (len(a) / SR) if len(a) else dur
         tempos = np.concatenate([[0], np.cumsum(pesos) / pesos.sum() * fim_fala])
         plano.append((fn, dur, pal, tempos))
@@ -510,10 +512,10 @@ def gerar(itens: list[dict], semente: int | None = None, formato: str = "top3") 
                 t = f / FPS
                 img = fn(t, dur)
                 if pal:
-                    i = int(np.searchsorted(tempos, t, side="right") - 1)
+                    i = int(np.searchsorted(tempos, t + 0.12, side="right") - 1)
                     i = min(max(i, 0), len(pal) - 1)
-                    g0 = (i // 3) * 3
-                    grupo = pal[g0:g0 + 3]
+                    g0 = (i // 2) * 2
+                    grupo = pal[g0:g0 + 2]
                     _legenda_karaoke(img, grupo, i - g0, t - tempos[g0])
                 proc.stdin.write(img.tobytes())
         proc.stdin.close()
@@ -578,7 +580,7 @@ def escolher(formato: str = "top3") -> list[dict]:
     feitas = set((db.ler_estado("reels_uids") or "").split(","))
     cands = [p for p in _melhores_de_hoje(40, feitas) if (p["desconto"] or 0) <= 80 and p.get("preco")]
     if formato == "abaixo20":
-        return [p for p in cands if p["preco"] <= 20][:5]
+        return [p for p in cands if p["preco"] <= 20][:3]
     if formato == "alerta":
         return [p for p in cands if (p["desconto"] or 0) >= 70][:1]
     if formato in ("destaque", "adivinha"):
@@ -590,7 +592,8 @@ def _proximo_formato() -> list[str]:
     hist = json.loads(db.ler_estado("reels_log") or "[]")
     ult = hist[-1]["formato"] if hist else None
     usados = [h["formato"] for h in hist[-10:]]
-    ordem = sorted(FORMATOS, key=lambda f: (f == ult, usados.count(f), random.random()))
+    peso = {"destaque": 0, "alerta": 0, "adivinha": 0, "top3": 1, "abaixo20": 1}
+    ordem = sorted(FORMATOS, key=lambda f: (f == ult, usados.count(f) + peso[f], random.random()))
     return ordem
 
 
