@@ -525,9 +525,29 @@ async def job_site(ctx: ContextTypes.DEFAULT_TYPE):
         db.registar_erro("site", str(e))
 
 
+def _avisar_systemd(msg: bytes = b"WATCHDOG=1") -> None:
+    """Diz ao systemd que o bot está vivo (só no servidor, com WatchdogSec). Sem efeito no PC."""
+    import os
+    import socket
+    alvo = os.environ.get("NOTIFY_SOCKET")
+    if not alvo:
+        return
+    try:
+        if alvo.startswith("@"):
+            alvo = "\0" + alvo[1:]
+        with socket.socket(socket.AF_UNIX, socket.SOCK_DGRAM) as s:
+            s.connect(alvo)
+            s.sendall(msg)
+    except Exception:
+        pass
+
+
 async def job_batimento(ctx: ContextTypes.DEFAULT_TYPE):
     """Avisa um serviço externo (ex.: healthchecks.io) de que o bot está vivo.
     Se o bot parar, esse serviço manda-te um alerta (email/Telegram) — funciona mesmo com o bot morto."""
+    _avisar_systemd()
+    import gc
+    gc.collect()
     if not config.healthcheck_url:
         return
     import requests
@@ -598,7 +618,7 @@ def rodar():
     jq.run_daily(job_tarefas, dtime(9, 5, tzinfo=TZ))
     jq.run_repeating(job_batimento, interval=300, first=30)
     jq.run_repeating(job_site, interval=3600, first=300)
-    jq.run_repeating(job_concorrencia, interval=3600, first=90)
+    jq.run_repeating(job_concorrencia, interval=6 * 3600, first=600)
 
     log.info("Bot a correr — fala com ele no privado do Telegram")
     app.run_polling(allowed_updates=Update.ALL_TYPES, drop_pending_updates=False)
