@@ -274,6 +274,8 @@ def _mascara(w, h, r):
 
 
 _MASC = None
+_DEST = [cartao.AMARELO]
+TEMAS = [cartao.AMARELO, (60, 220, 120), (255, 80, 170), (90, 200, 255)]
 
 
 def _legenda_karaoke(img, palavras, atual, idade):
@@ -291,13 +293,13 @@ def _legenda_karaoke(img, palavras, atual, idade):
         tw = sum(larg[i] for i in lin) + esp * (len(lin) - 1)
         x = (W - tw) / 2
         for i in lin:
-            cor = cartao.AMARELO if i == atual else BRANCO
+            cor = _DEST[0] if i == atual else BRANCO
             d.text((x, y), txt[i], font=f, fill=cor, stroke_width=9, stroke_fill=(0, 0, 0))
             x += larg[i] + esp
         y += int(110 * escala)
 
 
-def _cena_produto(p, k, total, destaque=False):
+def _cena_produto(p, k, total, destaque=False, esconder=False):
     """Devolve uma função frame(t, dur) -> Image para um produto."""
     global _MASC
     if _MASC is None:
@@ -309,7 +311,9 @@ def _cena_produto(p, k, total, destaque=False):
     if total:
         d.text((W - 70, 110), f"{k}/{total}", font=_fonte(40), fill=CINZA, anchor="rm")
     preco, desc = p.get("preco"), p.get("desconto") or 0
-    if preco and desc:
+    if esconder:
+        d.text((W // 2, 1265), "??? €", font=_fonte(110), fill=_DEST[0], anchor="mm")
+    elif preco and desc:
         antes = preco / (1 - desc / 100)
         ta = _preco_txt(antes)
         fa = _fonte(54)
@@ -330,7 +334,7 @@ def _cena_produto(p, k, total, destaque=False):
         ent = min(1.0, t / 0.22)                              # entra a deslizar da direita
         dx = int((1 - ent) ** 2 * 700)
         img.paste(c, (90 + dx, 230), _MASC)
-        if desc:
+        if desc and not esconder:
             pop = min(1.0, max(0.0, (t - 0.15) / 0.18))
             if pop > 0:
                 s = 1 + (1 - pop) * 0.6
@@ -367,6 +371,23 @@ def _cena_gancho(p, k):
     return frame
 
 
+def _cena_alerta(p):
+    foto = _cartao_foto(p).resize((700, 700), Image.BILINEAR)
+    desc = p.get("desconto") or 0
+
+    def frame(t, dur):
+        on = int(t * 6) % 2 == 0
+        img = Image.new("RGB", (W, H), cartao.VERMELHO if on else (120, 10, 10))
+        d = ImageDraw.Draw(img)
+        d.text((W // 2, 260), "ALERTA", font=_fonte(190), fill=BRANCO, anchor="mm", stroke_width=10, stroke_fill=(0, 0, 0))
+        d.text((W // 2, 420), "DESCONTO LOUCO", font=_fonte(80), fill=cartao.AMARELO, anchor="mm", stroke_width=6, stroke_fill=(0, 0, 0))
+        sh = int(np.sin(t * 40) * 10) if t < 0.6 else 0
+        img.paste(foto, (190 + sh, 540), _mascara(700, 700, 40))
+        d.text((W // 2, 1330), f"-{desc}%", font=_fonte(150), fill=BRANCO, anchor="mm", stroke_width=10, stroke_fill=(0, 0, 0))
+        return img
+    return frame
+
+
 def _cena_fim():
     fundo = Image.new("RGB", (W, H), cartao.AMARELO)
     d = ImageDraw.Draw(fundo)
@@ -386,27 +407,61 @@ def _cena_fim():
 
 # ── montagem ────────────────────────────────────────────────────────
 
-def gerar(itens: list[dict], semente: int | None = None) -> tuple[Path, str]:
-    """Cria o MP4 e devolve (caminho, resumo para a legenda da publicação)."""
-    semente = semente if semente is not None else int(time.time())
-    rnd = random.Random(semente)
-    itens = sorted(itens, key=lambda p: p["desconto"] or 0)   # o melhor fica para o fim
+FORMATOS = ["top3", "destaque", "abaixo20", "alerta", "adivinha"]
+
+
+def _cenas(formato: str, itens: list[dict], rnd) -> list:
+    global _MASC
+    if _MASC is None:
+        _MASC = _mascara(900, 900, 50)
+    fim = (_cena_fim(), rnd.choice([
+        "Segue o nosso Telegram, as promoções chegam lá primeiro. Link no perfil!",
+        "Queres mais assim? Entra no nosso canal do Telegram, link no perfil!",
+        "Estas voam. Para não perderes as próximas, segue o Telegram, link no perfil!"]))
+    itens = sorted(itens, key=lambda p: p["desconto"] or 0)
     melhor = itens[-1]
-    gancho = rnd.choice(GANCHOS).format(d=melhor.get("desconto") or 0, n=_nome_curto(melhor["titulo"]),
+    nome = lambda p: _nome_curto(p["titulo"])
+    if formato == "destaque":
+        p = melhor
+        antes = p["preco"] / (1 - (p.get("desconto") or 0) / 100) if p.get("desconto") else None
+        g = rnd.choice(["Para tudo! Olha o preço disto.", "Isto não devia estar tão barato.", "Se andavas à procura disto, é agora."])
+        f = f"{nome(p)}. " + (f"Estava a {_preco_falado(antes)}, agora está a {_preco_falado(p['preco'])}. " if antes else f"Está a {_preco_falado(p['preco'])}. ") + "Estas promoções costumam esgotar rápido."
+        return [(_cena_gancho(p, 1), g), (_cena_produto(p, 0, 0), f), fim]
+    if formato == "alerta":
+        p = melhor
+        return [(_cena_alerta(p), f"Alerta! {p.get('desconto')} por cento de desconto!"),
+                (_cena_produto(p, 0, 0), f"{nome(p)} a {_preco_falado(p['preco'])}. Corre, que isto não dura."), fim]
+    if formato == "adivinha":
+        p = melhor
+        return [(_cena_produto(p, 0, 0, esconder=True), f"Quanto achas que custa {nome(p)}? Escreve nos comentários. Três, dois, um."),
+                (_cena_produto(p, 0, 0), f"Só {_preco_falado(p['preco'])}! Menos {p.get('desconto')} por cento."), fim]
+    if formato == "abaixo20":
+        cenas = [(_cena_gancho(melhor, len(itens)), rnd.choice(["Tudo isto abaixo de 20 euros!", "Prendas baratas? Tudo abaixo de 20 euros."]))]
+        for i, p in enumerate(itens, 1):
+            cenas.append((_cena_produto(p, i, len(itens)), f"{nome(p)}, {_preco_falado(p['preco'])}."))
+        return cenas + [fim]
+    gancho = rnd.choice(GANCHOS).format(d=melhor.get("desconto") or 0, n=nome(melhor),
                                         p=_preco_falado(melhor.get("preco")), k=len(itens))
-    cenas = [(_cena_gancho(melhor, len(itens)), gancho, True)]
+    cenas = [(_cena_gancho(melhor, len(itens)), gancho)]
     for i, p in enumerate(itens, 1):
-        nome = _nome_curto(p["titulo"])
-        fala = ("E a melhor: " if i == len(itens) else "") + nome
+        fala = ("E a melhor: " if i == len(itens) else "") + nome(p)
         if p.get("preco"):
             fala += f" a {_preco_falado(p['preco'])}"
         if p.get("desconto"):
             fala += f", menos {p['desconto']} por cento."
-        cenas.append((_cena_produto(p, i, len(itens)), fala, False))
-    cenas.append((_cena_fim(), "Segue o nosso Telegram, as promoções chegam lá primeiro. Link no perfil!", False))
+        cenas.append((_cena_produto(p, i, len(itens)), fala))
+    return cenas + [fim]
 
+
+def gerar(itens: list[dict], semente: int | None = None, formato: str = "top3") -> tuple[Path, str]:
+    """Cria o MP4 e devolve (caminho, resumo para a legenda da publicação)."""
+    semente = semente if semente is not None else int(time.time())
+    rnd = random.Random(semente)
+    _DEST[0] = rnd.choice(TEMAS)
+    itens = sorted(itens, key=lambda p: p["desconto"] or 0)
+    cenas = _cenas(formato, itens, rnd)
     partes, plano = [], []          # plano: (frame_fn, dur, palavras_com_tempos)
-    for fn, fala, _g in cenas:
+    for fn, fala in cenas:
         a = _falar(fala)
         dur = (len(a) / SR + 0.12) if a is not None else max(2.0, len(fala) / 15)
         if a is None:
@@ -518,39 +573,67 @@ def _facebook(video: bytes, legenda: str) -> str:
 TAGS = "#promoções #descontos #pechinchas #portugal #poupar #ofertas"
 
 
-def escolher() -> list[dict]:
+def escolher(formato: str = "top3") -> list[dict]:
     from .motor import _melhores_de_hoje
     feitas = set((db.ler_estado("reels_uids") or "").split(","))
-    return [p for p in _melhores_de_hoje(12, feitas) if (p["desconto"] or 0) <= 80 and p.get("preco")][:3]
+    cands = [p for p in _melhores_de_hoje(40, feitas) if (p["desconto"] or 0) <= 80 and p.get("preco")]
+    if formato == "abaixo20":
+        return [p for p in cands if p["preco"] <= 20][:5]
+    if formato == "alerta":
+        return [p for p in cands if (p["desconto"] or 0) >= 70][:1]
+    if formato in ("destaque", "adivinha"):
+        return cands[:1]
+    return cands[:3]
 
 
-def publicar_auto(forcar: bool = False) -> str:
+def _proximo_formato() -> list[str]:
+    hist = json.loads(db.ler_estado("reels_log") or "[]")
+    ult = hist[-1]["formato"] if hist else None
+    usados = [h["formato"] for h in hist[-10:]]
+    ordem = sorted(FORMATOS, key=lambda f: (f == ult, usados.count(f), random.random()))
+    return ordem
+
+
+def publicar_auto(forcar: bool = False, formato: str | None = None) -> str:
+    from .config import agora
     if not forcar and db.contar_hoje("reels") >= 3:
         return "já saíram os 3 Reels de hoje"
-    itens = escolher()
-    if len(itens) < 2:
+    itens = []
+    for f in ([formato] if formato else _proximo_formato()):
+        itens = escolher(f)
+        minimo = 2 if f in ("top3", "abaixo20") else 1
+        if len(itens) >= minimo:
+            formato = f
+            break
+    else:
         return "ainda não há promoções novas suficientes para um Reel"
-    caminho, resumo = gerar(itens)
+    caminho, resumo = gerar(itens, formato=formato)
     video = caminho.read_bytes()
+    titulo = {"top3": f"🔥 {len(itens)} pechinchas de hoje", "destaque": "🔥 A pechincha do momento",
+              "abaixo20": "💸 Tudo abaixo de 20 €", "alerta": "🚨 Alerta de desconto louco",
+              "adivinha": "🤔 Adivinha o preço (resposta no vídeo)"}[formato]
     res = {}
     if config.tem_facebook and "facebook" in config.redes:
         try:
-            _facebook(video, f"🔥 {len(itens)} pechinchas de hoje\n\n{resumo}\n\n"
-                             f"👥 Junta-te ao grupo: {FB_GRUPO}\n📲 Chegam primeiro ao Telegram: {config.link_canal}\n\n{TAGS}")
+            res["facebook_id"] = _facebook(video, f"{titulo}\n\n{resumo}\n\n👥 Junta-te ao grupo: {FB_GRUPO}\n"
+                                                  f"📲 Chegam primeiro ao Telegram: {config.link_canal}\n\n{TAGS}")
             res["facebook"] = "ok"
         except Exception as e:
             res["facebook"] = str(e)[:120]
             db.registar_erro("facebook", f"reel: {e}")
     if config.tem_instagram and "instagram" in config.redes:
         try:
-            _instagram(video, f"🔥 {len(itens)} pechinchas de hoje\n\n{resumo}\n\n"
-                              f"📲 As promoções chegam primeiro ao nosso Telegram — link no perfil!\n\n{TAGS}")
+            res["instagram_id"] = _instagram(video, f"{titulo}\n\n{resumo}\n\n📲 As promoções chegam primeiro ao nosso "
+                                                    f"Telegram — link no perfil!\n\n{TAGS}")
             res["instagram"] = "ok"
         except Exception as e:
             res["instagram"] = str(e)[:120]
             db.registar_erro("instagram", f"reel: {e}")
-    if "ok" in res.values():
+    if "ok" in (res.get("facebook"), res.get("instagram")):
         db.somar_hoje("reels")
         feitas = [x for x in (db.ler_estado("reels_uids") or "").split(",") if x]
-        db.gravar_estado("reels_uids", ",".join((feitas + [p["uid"] for p in itens])[-60:]))
-    return "Reel: " + json.dumps(res, ensure_ascii=False)
+        db.gravar_estado("reels_uids", ",".join((feitas + [p["uid"] for p in itens])[-80:]))
+        hist = json.loads(db.ler_estado("reels_log") or "[]")
+        hist.append({"quando": agora().strftime("%d/%m %H:%M"), "formato": formato, **res})
+        db.gravar_estado("reels_log", json.dumps(hist[-200:]))
+    return f"Reel ({formato}): " + json.dumps({k: v for k, v in res.items() if not k.endswith("_id")}, ensure_ascii=False)

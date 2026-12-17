@@ -475,6 +475,16 @@ async def job_kit_story(ctx: ContextTypes.DEFAULT_TYPE):
         log.warning("kit story: %s", e)
 
 
+async def job_reel(ctx: ContextTypes.DEFAULT_TYPE):
+    if config.pausado:
+        return
+    from . import reels
+    try:
+        log.info("%s", await asyncio.to_thread(reels.publicar_auto))
+    except Exception as e:
+        log.warning("reel: %s", e)
+
+
 async def job_resumo(ctx: ContextTypes.DEFAULT_TYPE):
     try:
         await motor.resumo_diario(ctx.bot)
@@ -612,6 +622,8 @@ def rodar():
         jq.run_daily(job_story, dtime(h, m, tzinfo=TZ), data=ultima)   # a última do dia é o Top 3
     h, m = (int(x) for x in config.kit_story_hora.split(":"))
     jq.run_daily(job_kit_story, dtime(h, m, tzinfo=TZ))
+    for h, m in ((12, 40), (18, 40), (21, 40)):
+        jq.run_daily(job_reel, dtime(h, m, tzinfo=TZ))
     jq.run_daily(job_resumo, dtime(23, 35, tzinfo=TZ))
     jq.run_daily(job_copia, dtime(4, 10, tzinfo=TZ))
     jq.run_repeating(job_engajamento, interval=3 * 3600, first=120)
