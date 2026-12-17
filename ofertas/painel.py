@@ -245,7 +245,7 @@ class _Handler(BaseHTTPRequestHandler):
                 with open(f, "rb") as h:
                     h.seek(max(0, f.stat().st_size - 400_000))
                     txt = h.read().decode("utf-8", "replace").splitlines()
-                chaves = ("ofertas.canais", "ofertas.motor", "ofertas.publicador", "ofertas.ocr", "ERROR", "WARNING")
+                chaves = ("Concorr", "ofertas.canais", "ofertas.motor", "ofertas.publicador", "ofertas.ocr", "ERROR", "WARNING")
                 linhas = [l for l in txt if any(k in l for k in chaves) and "apscheduler" not in l][-300:]
             self._json({"linhas": linhas})
         elif self.path.startswith("/api/crescimento"):
@@ -397,6 +397,9 @@ class _Handler(BaseHTTPRequestHandler):
                 _correr(motor.kit_story)
                 return {"mensagem": "Enviado para o teu Telegram 📲"}
             return {"mensagem": _correr(motor.boas_vindas)}
+        if caminho == "/api/concorrencia/medir":
+            from . import canais
+            return {"ok": True, "canais": _correr(lambda bot: canais.medir_concorrencia())}
         if caminho == "/api/convites/marcar-teste":
             n = convites.marcar_teste(str(d.get("dia", "")), str(d.get("link", "publico")))
             return {"ok": True, "marcadas": n, "teste_ativos": convites.teste_ativos()}
