@@ -234,6 +234,19 @@ class _Handler(BaseHTTPRequestHandler):
             self.send_header("Cache-Control", "no-store")
             self.end_headers()
             self.wfile.write(dados)
+        elif self.path.startswith("/api/reel/ver"):
+            from . import reels
+            vids = sorted(reels.PASTA.glob("reel_*.mp4"))
+            if not vids:
+                self._json({"ok": False, "mensagem": "ainda não há Reels"})
+                return
+            dados = vids[-1].read_bytes()
+            self.send_response(200)
+            self.send_header("Content-Type", "video/mp4")
+            self.send_header("Content-Length", str(len(dados)))
+            self.send_header("Cache-Control", "no-store")
+            self.end_headers()
+            self.wfile.write(dados)
         elif self.path == "/api/estado":
             self._json(estado())
         elif self.path.startswith("/api/registo"):
@@ -443,6 +456,16 @@ class _Handler(BaseHTTPRequestHandler):
             import requests
             r = requests.get(config.healthcheck_url, timeout=15)
             return {"ok": r.ok, "estado": r.status_code}
+        if caminho == "/api/reel/amostra":
+            from . import reels
+            itens = reels.escolher()
+            if len(itens) < 2:
+                return {"ok": False, "mensagem": "poucas promoções hoje"}
+            c, resumo = reels.gerar(itens)
+            return {"ok": True, "ficheiro": c.name, "voz": bool(reels._carregar_voz()), "resumo": resumo}
+        if caminho == "/api/reel/publicar":
+            from . import reels
+            return {"ok": True, "mensagem": reels.publicar_auto(forcar=True)}
         if caminho == "/api/redes/atualizar":
             return _correr(redes.recolher)
         if partes[:2] == ["api", "mk"]:
