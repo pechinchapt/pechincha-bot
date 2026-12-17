@@ -463,6 +463,9 @@ class _Handler(BaseHTTPRequestHandler):
                 return {"ok": False, "mensagem": "poucas promoções hoje"}
             c, resumo = reels.gerar(itens)
             return {"ok": True, "ficheiro": c.name, "voz": bool(reels._carregar_voz()), "resumo": resumo}
+        if caminho == "/api/reel/comentar":
+            from . import reels
+            return reels.testar_comentario()
         if caminho == "/api/reel/publicar":
             from . import reels
             return {"ok": True, "mensagem": reels.publicar_auto(forcar=True)}

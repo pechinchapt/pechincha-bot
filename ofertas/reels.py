@@ -650,13 +650,30 @@ def _comentario() -> str:
     return f"📲 As promoções chegam primeiro ao Telegram: {_link_tg()}"
 
 
-def _comentar(obj_id: str, ig: bool = False):
+def _comentar(obj_id: str, ig: bool = False) -> str:
+    """Comenta como página. No Facebook tenta o vídeo e, se falhar, o post do Reel."""
     from .publicador import _graph
-    try:
-        _graph("POST", f"{obj_id}/comments", data={"message": _comentario(),
-                                                    "access_token": config.fb_page_token})
-    except Exception as e:
-        log.warning("comentário com links (%s): %s", "ig" if ig else "fb", e)
+    tk = config.fb_page_token
+    alvos = [obj_id]
+    if not ig:
+        try:
+            v = _graph("GET", obj_id, params={"fields": "post_id", "access_token": tk})
+            if v.get("post_id"):
+                alvos.insert(0, f"{config.fb_page_id}_{v['post_id']}" if "_" not in v["post_id"] else v["post_id"])
+        except Exception:
+            pass
+    erro = ""
+    for alvo in alvos:
+        for tent in range(3):
+            try:
+                campo = "message"
+                _graph("POST", f"{alvo}/{'comments' if not ig else 'comments'}", data={campo: _comentario(), "access_token": tk})
+                return "ok"
+            except Exception as e:
+                erro = str(e)
+                time.sleep(15)
+    db.registar_erro("instagram" if ig else "facebook", f"comentário: {erro}")
+    return erro[:200]
 
 
 TAGS = "#promoções #descontos #pechinchas #portugal #poupar #ofertas"
@@ -714,7 +731,7 @@ def publicar_auto(forcar: bool = False, formato: str | None = None) -> str:
             res["facebook_id"] = _facebook(video, f"{titulo}\n\n{resumo}\n\n{rodape}\n\n{TAGS}")
             res["facebook"] = "ok"
             time.sleep(20)
-            _comentar(res["facebook_id"])
+            res["fb_comentario"] = _comentar(res["facebook_id"])
         except Exception as e:
             res["facebook"] = str(e)[:120]
             db.registar_erro("facebook", f"reel: {e}")
@@ -722,7 +739,7 @@ def publicar_auto(forcar: bool = False, formato: str | None = None) -> str:
         try:
             res["instagram_id"] = _instagram(video, f"{titulo}\n\n{resumo}\n\n" + {"telegram": "📲 As promoções chegam primeiro ao nosso Telegram — link no perfil!", "fbgrupo": "👥 Entra no nosso grupo do Facebook — link no perfil!", "seguir": "🔔 Segue para não perderes a próxima pechincha!"}[cta] + f"\n\n{TAGS}")
             res["instagram"] = "ok"
-            _comentar(res["instagram_id"], ig=True)
+            res["ig_comentario"] = _comentar(res["instagram_id"], ig=True)
         except Exception as e:
             res["instagram"] = str(e)[:120]
             db.registar_erro("instagram", f"reel: {e}")
@@ -734,3 +751,17 @@ def publicar_auto(forcar: bool = False, formato: str | None = None) -> str:
         hist.append({"quando": agora().strftime("%d/%m %H:%M"), "formato": formato, "cta": cta, **res})
         db.gravar_estado("reels_log", json.dumps(hist[-200:]))
     return f"Reel ({formato}, {cta}): " + json.dumps({k: v for k, v in res.items() if not k.endswith("_id")}, ensure_ascii=False)
+
+
+def testar_comentario() -> dict:
+    hist = json.loads(db.ler_estado("reels_log") or "[]")
+    if not hist:
+        return {"ok": False, "mensagem": "sem Reels registados"}
+    h = hist[-1]
+    _CTA[0] = h.get("cta") or "telegram"
+    out = {"reel": h.get("quando")}
+    if h.get("facebook_id"):
+        out["facebook"] = _comentar(h["facebook_id"])
+    if h.get("instagram_id"):
+        out["instagram"] = _comentar(h["instagram_id"], ig=True)
+    return out
