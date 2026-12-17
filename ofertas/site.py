@@ -323,10 +323,11 @@ def _pagina(pubs: list[dict], top: list[dict]) -> str:
            + (f'<div class="ou">ou segue-nos no <a href="{fb}" target="_blank" rel="noopener">Facebook</a></div>' if fb else "") + "</div>")
 
     hoje_p = [p for p in pubs if p["publicada_em"][:10] == hoje] or pubs
-    com_d = [p["desconto"] for p in hoje_p if p["desconto"]]
+    com_d = [p["desconto"] for p in hoje_p if p["desconto"] and p["desconto"] <= 80]
     media = round(sum(com_d) / len(com_d)) if com_d else 0
     maior = max(com_d) if com_d else 0
-    cand = [p for p in (top or pubs) if p["preco"] and p["desconto"]] or pubs[:1]
+    cand = ([p for p in hoje_p if p["preco"] and p["preco"] >= 10 and 40 <= (p["desconto"] or 0) <= 80 and " · " in p["titulo"]]
+            or [p for p in hoje_p if p["preco"] and 30 <= (p["desconto"] or 0) <= 80] or pubs[:1])
     dest_html = ""
     if cand:
         d = max(cand, key=lambda p: (p["desconto"] or 0))
