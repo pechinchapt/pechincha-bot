@@ -113,6 +113,19 @@ a{color:inherit;text-decoration:none}button{font:inherit;cursor:pointer}.cont{ma
 .sub .bt{justify-content:center;padding:11px}.sub .ou{text-align:center;font-size:13px;color:#9aa0ac;margin-top:10px}.sub .ou a{color:#fff;text-decoration:underline}
 .so-m{display:none}.vazio{color:#8a90a0;padding:24px 4px}
 footer{margin-top:40px;border-top:1px solid #e7e9ee;background:#fff;color:#8a90a0;font-size:12px;padding:24px 18px;text-align:center}footer a{color:#3a404d;text-decoration:underline}
+.hero .cta-tg{display:inline-flex;align-items:center;gap:10px;margin-top:18px;background:#ffcc00;color:#12161f;font-weight:800;font-size:18px;padding:14px 26px;border-radius:14px;box-shadow:0 6px 0 #a88400}
+.hero .cta-tg svg{width:22px;height:22px;fill:currentColor}
+.faixa-tg{margin-top:26px;border-radius:18px;background:linear-gradient(120deg,#229ed9,#1a7fc0);color:#fff;padding:22px 24px;display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.faixa-tg b{font-size:21px;display:block}.faixa-tg span{opacity:.9;font-size:15px}.faixa-tg a{margin-left:auto;background:#fff;color:#1a7fc0;font-weight:800;padding:12px 20px;border-radius:12px;white-space:nowrap}
+.barra-tg{position:fixed;left:0;right:0;bottom:0;z-index:40;background:#12161f;color:#fff;display:flex;align-items:center;gap:12px;padding:10px 16px;box-shadow:0 -6px 20px #0004;transform:translateY(110%);transition:transform .3s}
+.barra-tg.on{transform:none}.barra-tg p{margin:0;font-size:14px;flex:1}.barra-tg p b{color:#ffcc00}
+.barra-tg a{background:#ffcc00;color:#12161f;font-weight:800;padding:10px 16px;border-radius:10px;white-space:nowrap}.barra-tg button{background:none;border:0;color:#8a90a0;font-size:22px;padding:0 4px}
+.pop-tg{position:fixed;inset:0;z-index:50;background:#0009;display:none;align-items:center;justify-content:center;padding:18px}.pop-tg.on{display:flex}
+.pop-tg .cx2{background:#fff;border-radius:22px;max-width:400px;width:100%;padding:26px;text-align:center;position:relative}
+.pop-tg h3{margin:6px 0 8px;font-size:24px}.pop-tg p{color:#555;margin:0 0 14px}.pop-tg ul{list-style:none;padding:0;margin:0 0 18px;text-align:left;display:inline-block}.pop-tg li{margin:6px 0}.pop-tg li:before{content:"✓";color:#16a34a;font-weight:800;margin-right:8px}
+.pop-tg a.ent{display:block;background:#229ed9;color:#fff;font-weight:800;padding:15px;border-radius:14px;font-size:18px}.pop-tg .fechar{position:absolute;right:12px;top:8px;background:none;border:0;font-size:26px;color:#999}
+.pop-tg small{display:block;margin-top:10px;color:#999}
+footer{padding-bottom:90px}
 @media(max-width:1100px){.fila{grid-auto-columns:calc((100% - 24px)/3)}}
 @media(max-width:980px){.lay{grid-template-columns:1fr}.lado{display:none}.so-m{display:block}.hero h1{font-size:36px}}
 @media(max-width:620px){.l1{gap:10px;height:56px}.logo b{display:none}.bt span{display:none}.bt{padding:8px 9px}.fila{grid-auto-columns:44%}.grid{grid-template-columns:repeat(2,1fr);gap:10px}
@@ -131,6 +144,13 @@ function escolher(c){cat=c;chips.forEach(x=>x.classList.toggle('on',x.dataset.ca
 chips.forEach(b=>b.onclick=()=>escolher(b.dataset.cat));
 document.querySelectorAll('[data-ir]').forEach(b=>b.onclick=()=>{q.value='';escolher('');setTimeout(()=>document.getElementById(b.dataset.ir).scrollIntoView(),50)});
 document.querySelectorAll('.vt[data-cat]').forEach(b=>b.onclick=()=>escolher(b.dataset.cat));
+const barra=document.getElementById('barra-tg'),pop=document.getElementById('pop-tg');
+let ss={};try{ss=window.sessionStorage}catch(e){}
+function abrirPop(){try{if(ss.getItem&&ss.getItem('pop'))return;ss.setItem&&ss.setItem('pop','1')}catch(e){}pop.classList.add('on')}
+window.addEventListener('scroll',()=>{const y=scrollY,h=document.body.scrollHeight-innerHeight;barra.classList.toggle('on',y>350);if(h>0&&y/h>0.45)abrirPop()},{passive:true});
+setTimeout(abrirPop,15000);
+document.querySelectorAll('[data-fechar]').forEach(b=>b.onclick=()=>{(b.dataset.fechar==='pop'?pop:barra).classList.remove('on')});
+pop.onclick=e=>{if(e.target===pop)pop.classList.remove('on')};
 document.querySelectorAll('.seta').forEach(b=>b.onclick=()=>{const f=document.getElementById(b.dataset.f);f.scrollBy({left:(b.dataset.d==='1'?1:-1)*f.clientWidth*.9,behavior:'smooth'})});"""
 
 
@@ -251,13 +271,15 @@ def _pagina(pubs: list[dict], top: list[dict]) -> str:
 <div class="cont">
 <div class="hero"><h1>Menos preço.<br><span>Mais pechincha.</span></h1>
 <p>Andamos à caça das melhores promoções da Amazon.es e AliExpress para Portugal e só partilhamos o que vale mesmo a pena.</p>
-<div class="stats"><b>🔥 {n_hoje} promoções hoje</b><b>⏱ Atualizado de hora a hora</b><b>✅ 100% grátis</b></div></div>
+<div class="stats"><b>🔥 {n_hoje} promoções hoje</b><b>⏱ Atualizado de hora a hora</b><b>✅ 100% grátis</b></div>
+<a class="cta-tg" href="{canal}">{ico_tg}Receber as promoções no Telegram</a></div>
 <div class="lay"><main>
 <section id="res" hidden class="sec"><div class="sh"><span class="ic">🔎</span><h2 id="restit">Resultados</h2></div><div class="grid" id="resgrid"></div>
 <p class="vazio" id="resvazio" hidden>Nada encontrado agora. Entra no canal do Telegram — chegam promoções novas a toda a hora.</p></section>
 <div id="normal">
 {_secao("novas", "🔥", "Acabadas de chegar", pubs[:12])}
 <div class="so-m sec">{top_cx}</div>
+<div class="faixa-tg"><div><b>As melhores esgotam em poucas horas ⏳</b><span>No Telegram recebes cada promoção no momento em que sai. Grátis, sem registo.</span></div><a href="{canal}">Entrar no canal →</a></div>
 {_secao("descontos", "📉", "Maiores descontos", melhores)}
 <div class="so-m sec">{sub}</div>
 {blocos or '<p class="vazio">As promoções aparecem aqui ao longo do dia.</p>'}
@@ -265,6 +287,11 @@ def _pagina(pubs: list[dict], top: list[dict]) -> str:
 <aside class="lado"><div class="cx cont-h"><b>{n_hoje}</b><span>promoções novas hoje</span></div>{top_cx}{sub}</aside></div>
 <div id="todos" hidden>{"".join(_cartao(p) for p in pubs)}</div></div>
 <footer>Pechincha PT · {rodape}<br>{AVISO} Os preços e a disponibilidade mudam: confirma sempre na loja antes de comprar. Atualizado a {agora_txt}.</footer>
+<div class="barra-tg" id="barra-tg"><p><b>Não percas a próxima pechincha.</b> Avisamos-te no Telegram.</p><a href="{canal}">Entrar grátis</a><button data-fechar="barra" aria-label="Fechar">×</button></div>
+<div class="pop-tg" id="pop-tg"><div class="cx2"><button class="fechar" data-fechar="pop" aria-label="Fechar">×</button>
+<div style="font-size:42px">🎁</div><h3>Queres estas promoções no telemóvel?</h3><p>Entra no canal Pechincha PT e recebe as melhores antes de esgotarem.</p>
+<ul><li>100% grátis, sem registo</li><li>Promoções reais, com preço e hora</li><li>Sais quando quiseres</li></ul>
+<a class="ent" href="{canal}">Entrar no canal do Telegram</a><small>Não tens Telegram? Instala em 1 minuto e volta a este link.</small></div></div>
 <script>{_JS}</script></body></html>"""
 
 
