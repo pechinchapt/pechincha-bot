@@ -452,12 +452,12 @@ def _cena_fim():
 # ── montagem ────────────────────────────────────────────────────────
 
 CTAS = {
-    "telegram": {"linhas": (("AS PROMOÇÕES", "n"), ("CHEGAM PRIMEIRO", "n"), ("AO TELEGRAM", "v")), "botao": "LINK NOS COMENTÁRIOS",
-                 "falas": ["As promoções chegam primeiro ao nosso Telegram. Link nos comentários!",
-                           "Entra já no nosso Telegram para não perderes nada. Link nos comentários!"]},
-    "fbgrupo": {"linhas": (("ENTRA NO NOSSO", "n"), ("GRUPO DO", "n"), ("FACEBOOK", "v")), "botao": "LINK NOS COMENTÁRIOS",
-                "falas": ["Entra já no nosso grupo de Facebook para não perderes nada. Link nos comentários!",
-                          "Junta-te ao grupo de Facebook, lá estão todas as pechinchas. Link nos comentários!"]},
+    "telegram": {"linhas": (("AS PROMOÇÕES", "n"), ("CHEGAM PRIMEIRO", "n"), ("AO TELEGRAM", "v")), "botao": "LINK NA DESCRIÇÃO",
+                 "falas": ["As promoções chegam primeiro ao nosso Telegram. Link na descrição e no perfil!",
+                           "Entra já no nosso Telegram para não perderes nada. Link na descrição e no perfil!"]},
+    "fbgrupo": {"linhas": (("ENTRA NO NOSSO", "n"), ("GRUPO DO", "n"), ("FACEBOOK", "v")), "botao": "LINK NA DESCRIÇÃO",
+                "falas": ["Entra já no nosso grupo de Facebook para não perderes nada. Link na descrição e no perfil!",
+                          "Junta-te ao grupo de Facebook, lá estão todas as pechinchas. Link na descrição e no perfil!"]},
     "seguir": {"linhas": (("SEGUE A PÁGINA", "n"), ("PARA NÃO PERDERES", "n"), ("A PRÓXIMA", "v")), "botao": "CARREGA EM SEGUIR",
                "falas": ["Segue a página para não perderes a próxima pechincha!",
                          "Carrega em seguir, amanhã há mais descontos destes!"]},
@@ -730,8 +730,6 @@ def publicar_auto(forcar: bool = False, formato: str | None = None) -> str:
         try:
             res["facebook_id"] = _facebook(video, f"{titulo}\n\n{resumo}\n\n{rodape}\n\n{TAGS}")
             res["facebook"] = "ok"
-            time.sleep(20)
-            res["fb_comentario"] = _comentar(res["facebook_id"])
         except Exception as e:
             res["facebook"] = str(e)[:120]
             db.registar_erro("facebook", f"reel: {e}")
@@ -739,7 +737,6 @@ def publicar_auto(forcar: bool = False, formato: str | None = None) -> str:
         try:
             res["instagram_id"] = _instagram(video, f"{titulo}\n\n{resumo}\n\n" + {"telegram": "📲 As promoções chegam primeiro ao nosso Telegram — link no perfil!", "fbgrupo": "👥 Entra no nosso grupo do Facebook — link no perfil!", "seguir": "🔔 Segue para não perderes a próxima pechincha!"}[cta] + f"\n\n{TAGS}")
             res["instagram"] = "ok"
-            res["ig_comentario"] = _comentar(res["instagram_id"], ig=True)
         except Exception as e:
             res["instagram"] = str(e)[:120]
             db.registar_erro("instagram", f"reel: {e}")
