@@ -198,7 +198,7 @@ def _cartao(p, ident: str = "") -> str:
     bd = f'<span class="bd">-{p["desconto"]}%</span>' if p["desconto"] else ""
     antes = _antes(p)
     pr = (f'<div class="pr"><b>{_preco(p["preco"])}</b>' + (f"<s>{antes}</s>" if antes else "") + "</div>") if p["preco"] else '<div class="pr"><b>Ver preço</b></div>'
-    return (f'<a class="c" data-cat="{escape(cat)}" data-t="{escape(p["titulo"].lower())}" href="{escape(p["url"])}" '
+    return (f'<a class="c" data-u="{escape(p["uid"])}" data-cat="{escape(cat)}" data-t="{escape(p["titulo"].lower())}" href="{escape(p["url"])}" '
             f'rel="sponsored nofollow noopener" target="_blank">{bd}<img loading="lazy" src="{_img_nome(p["uid"])}" alt="">'
             f'<div class="b"><span class="lj">{loja}</span><h3>{_titulo_html(p["titulo"])}</h3>{pr}'
             f'<span class="vs">Visto às {quando[11:16]} de {quando[8:10]}/{quando[5:7]}</span></div></a>')
@@ -223,6 +223,35 @@ def _secao(ident, icone, titulo, itens, cat="", grelha=False) -> str:
             f'<div class="fila" id="f-{ident}">{"".join(_cartao(p) for p in itens)}</div></section>')
 
 
+def _url_cliques() -> str:
+    """Endereço público do servidor (o mesmo do painel), lido da configuração do Caddy. Vazio no PC."""
+    import os
+    u = os.getenv("PECHINCHA_URL_CLIQUES", "")
+    if u:
+        return u
+    try:
+        for linha in open("/etc/caddy/Caddyfile", encoding="utf-8"):
+            linha = linha.strip()
+            if linha and not linha.startswith("#"):
+                host = linha.split()[0].rstrip("{").strip()
+                return f"https://{host}/c" if host else ""
+    except Exception:
+        pass
+    return ""
+
+
+def _js_cliques() -> str:
+    u = _url_cliques()
+    if not u:
+        return ""
+    return ("<script>(function(){var U=" + json.dumps(u) + ",a=0;try{if(/fbclid|utm_/.test(location.search))sessionStorage.setItem('an','1');"
+            "a=sessionStorage.getItem('an')?1:0}catch(e){a=/fbclid|utm_/.test(location.search)?1:0}"
+            "document.addEventListener('click',function(e){var l=e.target.closest&&e.target.closest('a');if(!l)return;"
+            "var u=l.getAttribute('data-u'),t='';if(!u&&/t\\.me\\//.test(l.href))u='telegram';if(!u)return;"
+            "var h=l.querySelector('h3,.x div');t=h?h.textContent:'';var d=JSON.stringify({u:u,t:t.slice(0,90),a:a});"
+            "try{navigator.sendBeacon?navigator.sendBeacon(U,new Blob([d],{type:'text/plain'})):fetch(U,{method:'POST',body:d,keepalive:true,mode:'no-cors'})}catch(x){}},true)})()</script>")
+
+
 def _pagina(pubs: list[dict], top: list[dict]) -> str:
     agora_dt = agora()
     agora_txt = agora_dt.strftime("%d/%m/%Y às %H:%M")
@@ -230,7 +259,7 @@ def _pagina(pubs: list[dict], top: list[dict]) -> str:
     n_hoje = sum(1 for p in pubs if p["publicada_em"][:10] == hoje)
 
     top_html = "".join(
-        f'<a class="tt r{i}" href="{escape(t["url"])}" rel="sponsored nofollow noopener" target="_blank"><span class="n">{i}</span>'
+        f'<a class="tt r{i}" data-u="{escape(t["uid"])}" href="{escape(t["url"])}" rel="sponsored nofollow noopener" target="_blank"><span class="n">{i}</span>'
         f'<img loading="lazy" src="{_img_nome(t["uid"])}" alt=""><span class="x"><div>{escape(t["titulo"][:80])}</div>'
         f'<small>{_preco(t["preco"]) if t["preco"] else ""}{_pct(t)}</small></span></a>'
         for i, t in enumerate(top, 1))
@@ -299,7 +328,7 @@ def _pagina(pubs: list[dict], top: list[dict]) -> str:
 <div><h4>Como funciona</h4><p>Quando compras através dos nossos links, a loja pode pagar-nos uma pequena comissão. O preço para ti é exatamente o mesmo, e é isso que mantém o projeto gratuito.</p></div>
 </div><div class="fbx">{AVISO} Preços e disponibilidade podem mudar a qualquer momento: confirma sempre na loja antes de comprar. Última atualização: {agora_txt}.<br>© {agora_dt.year} Pechincha PT</div></div></footer>
 <div class="barra-tg" id="barra-tg"><p><b>Não percas a próxima promoção.</b> Recebe-as no Telegram, grátis.</p><a href="{canal}">Entrar no canal</a><button data-fechar="barra" aria-label="Fechar">×</button></div>
-<script>{_JS}</script></body></html>"""
+<script>{_JS}</script>{_js_cliques()}</body></html>"""
 
 
 # ── envio para o GitHub ─────────────────────────────────────────────

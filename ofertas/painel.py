@@ -22,7 +22,7 @@ import requests
 from . import canais, cartao, db, marketing, motor, redes, textos
 from . import site as site_web
 from . import servidor
-from . import subscricoes
+from . import subscricoes, cliques
 from . import convites
 from .config import DATA_DIR, agora, config, gravar_env
 
@@ -142,6 +142,7 @@ def estado() -> dict:
         "site": site_web.estado(),
         "servidor": servidor.resumo(),
         "subscricoes": subscricoes.estado(),
+        "cliques": cliques.estado(),
         "convites": convites.estado(),
         "healthcheck": bool(config.healthcheck_url),
         "marketing": marketing.estado(),
@@ -261,7 +262,24 @@ class _Handler(BaseHTTPRequestHandler):
         else:
             self._json({"erro": "não encontrado"}, 404)
 
+    def do_OPTIONS(self):
+        self.send_response(204)
+        self.send_header("Access-Control-Allow-Origin", "*")
+        self.send_header("Access-Control-Allow-Methods", "POST")
+        self.send_header("Access-Control-Allow-Headers", "Content-Type")
+        self.end_headers()
+
     def do_POST(self):
+        if self.path == "/c":  # cliques do site: público, anónimo, sem palavra-passe
+            try:
+                n = min(int(self.headers.get("Content-Length") or 0), 1000)
+                cliques.registar(json.loads(self.rfile.read(n) or b"{}"), self.headers.get("X-Forwarded-For", self.client_address[0]))
+            except Exception:
+                pass
+            self.send_response(204)
+            self.send_header("Access-Control-Allow-Origin", "*")
+            self.end_headers()
+            return
         if not self._auth():
             return
         if not self._origem_ok():

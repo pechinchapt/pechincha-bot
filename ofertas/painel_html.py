@@ -94,6 +94,7 @@ nav .cnt.alerta{background:var(--vm);color:#fff}
     <div class="card kpi"><div class="n" id="kSeg">–</div><div class="l">seguidores FB · IG</div></div>
     <div class="card kpi"><div class="n" id="kVendas">–</div><div class="l">vendas (missão 10 em 30 dias)</div></div>
   </div>
+  <div class="card" style="margin-top:14px"><h2>🖱️ Cliques no site (tempo real)</h2><div id="cliques" class="sub">A carregar…</div></div>
   <div class="card" style="margin-top:14px"><h2>⚡ Ações rápidas</h2><div class="row">
     <button class="btn" onclick="ir('adicionar')">➕ Adicionar links</button>
     <button class="btn" onclick="if(confirm('Publicar e fixar o Top 10 de hoje no canal?'))acao('/api/top10',{},null)">🏆 Publicar Top 10</button>
@@ -392,7 +393,11 @@ function render(){
   renderConvites();
   preencher();
 }
-async function carregar(){const ae=document.activeElement;if(ae&&((ae.id&&(ae.id.startsWith('pr')||ae.id==='mkV30'))||ae.closest&&ae.closest('#mkMetas')))return;try{E=await api('/api/estado');render()}catch(e){$('resumo').textContent='Não consigo falar com o bot. A janela preta está aberta?'}}
+function renderCliques(){const c=E.cliques;if(!c||!$('cliques'))return;const esc=t=>String(t).replace(/[&<>]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[m]));
+$('cliques').innerHTML=`<div class="grid g5k" style="margin:4px 0 12px"><div class="card kpi"><div class="n">${c.hoje}</div><div class="l">cliques em promoções hoje</div></div><div class="card kpi"><div class="n">${c.hoje_anuncio}</div><div class="l">desses, vindos do anúncio</div></div><div class="card kpi"><div class="n">${c.telegram_hoje}</div><div class="l">cliques no botão Telegram</div></div><div class="card kpi"><div class="n">${c.telegram_anuncio_hoje}</div><div class="l">Telegram, vindos do anúncio</div></div></div>`
++(c.top.length?'<b>Mais clicados hoje</b><ol style="margin:6px 0 10px">'+c.top.map(p=>`<li>${esc(p.t)} — <b>${p.n}</b></li>`).join('')+'</ol>':'<p>Ainda sem cliques hoje.</p>')
++(c.dias.length?'<div style="font-size:13px;color:#667">Últimos dias: '+c.dias.map(d=>`${d.dia}: ${d.total} cliques (${d.anuncio} anúncio) · ${d.telegram} Telegram`).join(' &nbsp;|&nbsp; ')+'</div>':'')}
+async function carregar(){const ae=document.activeElement;if(ae&&((ae.id&&(ae.id.startsWith('pr')||ae.id==='mkV30'))||ae.closest&&ae.closest('#mkMetas')))return;try{E=await api('/api/estado');render();try{renderCliques()}catch(_){}}catch(e){$('resumo').textContent='Não consigo falar com o bot. A janela preta está aberta?'}}
 async function adicionar(){const b=$('bLinks');b.disabled=true;$('resLinks').innerHTML='<p class="mu">A tratar…</p>';
   try{const j=await api('/api/links',{texto:$('links').value});$('resLinks').innerHTML=j.resultados.map(r=>`<div class="msg ${r.ok?'ok':'no'}">${r.ok?'✅':'⛔'} ${esc(r.texto)}</div>`).join('');if(j.resultados.some(r=>r.ok))$('links').value='';carregar()}catch(e){$('resLinks').innerHTML=`<div class="msg no">❌ ${esc(e.message)}</div>`}b.disabled=false}
 async function previa(id){try{const j=await api('/api/previa/'+id);$('pImg').src=j.imagem;$('pTg').textContent=j.telegram.replace(/<[^>]+>/g,'');$('pFb').textContent=j.facebook;$('cartaoPrev').style.display='block';$('cartaoPrev').scrollIntoView({behavior:'smooth'})}catch(e){toast('❌ '+e.message)}}
