@@ -78,63 +78,60 @@ def categoria(titulo: str) -> tuple[str, str]:
     return "Outros", "✨"
 
 
-_CSS = """*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:130px}body{margin:0;font:15px/1.5 Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#f7f7f5;color:#14171f;-webkit-font-smoothing:antialiased}
-a{color:inherit;text-decoration:none}button{font:inherit;cursor:pointer}.cont{max-width:1240px;margin:0 auto;padding:0 18px}
-.topo{position:sticky;top:0;z-index:20;background:#fff;box-shadow:0 1px 0 #e7e9ee,0 4px 14px #0000000a}
-.l1{display:flex;align-items:center;gap:16px;height:64px}.lgm{font-style:normal;background:#ffcc00;color:#14171f;border-radius:8px;width:28px;height:28px;display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:16px}.logo{display:flex;align-items:center;gap:8px;font-weight:800;font-size:20px;white-space:nowrap}.logo i{font-style:normal;background:#ffcc00;border-radius:9px;width:32px;height:32px;display:flex;align-items:center;justify-content:center;font-size:19px}
-.pq{flex:1;max-width:560px;position:relative}.pq input{width:100%;font:inherit;padding:10px 14px 10px 38px;border:1px solid #e3e5ea;border-radius:10px;background:#f3f4f6;outline:none}.pq input:focus{background:#fff;border-color:#12161f}
-.pq svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:17px;height:17px;stroke:#8a90a0}
-.bts{margin-left:auto;display:flex;gap:8px}.bt{display:flex;align-items:center;gap:6px;border-radius:9px;padding:8px 12px;font-weight:700;font-size:14px;white-space:nowrap}.bt svg{width:17px;height:17px;fill:currentColor}
-.bt.tg{background:#ffcc00;color:#12161f}.bt.fb{background:#1877f2;color:#fff}
-.l2{display:flex;gap:6px;overflow-x:auto;padding:0 0 10px;scrollbar-width:none}.l2::-webkit-scrollbar{display:none}
-.chip{flex:none;border:0;background:none;border-radius:9px;padding:7px 11px;font-size:14px;white-space:nowrap;color:#3a404d}.chip:hover{background:#f1f2f5}
-.chip.on{background:#12161f;color:#ffcc00}.chip.k1{background:#ffcc00;color:#12161f;font-weight:700}.chip.k2{background:#e22323;color:#fff;font-weight:700}
-.hero{margin:20px 0 6px;border-radius:20px;background:#12161f;color:#fff;padding:34px 36px;position:relative;overflow:hidden}
-
-.hero h1{margin:0;font-size:40px;line-height:1.1;letter-spacing:-1.2px;font-weight:800;max-width:640px}.hero h1 span{color:#ffcc00}
-.hero p{margin:14px 0 18px;color:#c9cdd8;max-width:520px;font-size:16px}.stats{display:flex;gap:10px;flex-wrap:wrap}.stats b{display:inline-flex;align-items:center;gap:7px;color:#c9cdd8;font-size:13px;font-weight:500;margin-right:14px}.stats b:before{content:'';width:6px;height:6px;border-radius:50%;background:#22c55e}
-.lay{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:24px;align-items:start;margin-top:8px}
-.sec{margin-top:26px}.sh{display:flex;align-items:center;gap:10px;margin-bottom:12px}.sh h2{margin:0;font-size:20px;font-weight:700;letter-spacing:-.4px}.sh .ic{display:none!important}.sh .ic{width:34px;height:34px;border-radius:10px;background:#fff3c2;display:flex;align-items:center;justify-content:center;font-size:17px}
-.sh .vt{margin-left:auto;color:#b07800;font-weight:700;font-size:14px;background:none;border:0}.seta{width:32px;height:32px;border-radius:9px;border:1px solid #e3e5ea;background:#fff;font-size:16px;line-height:1}
-.fila{display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% - 36px)/4);gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:2px 2px 6px}.fila::-webkit-scrollbar{display:none}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}
-.c{background:#fff;border:1px solid #eceef2;border-radius:14px;overflow:hidden;display:flex;flex-direction:column;scroll-snap-align:start;position:relative;transition:box-shadow .15s,transform .15s}
-.c:hover{box-shadow:0 8px 22px #0000001a;transform:translateY(-2px)}.c img{width:100%;aspect-ratio:1;object-fit:contain;background:#fff;padding:10px}
-.c .bd{position:absolute;left:8px;top:8px;background:#e22323;color:#fff;font-weight:800;font-size:13px;border-radius:7px;padding:2px 8px}.c .bd.mh{left:auto;right:8px;background:#12161f;color:#ffcc00}
-.c .b{padding:4px 12px 12px;display:flex;flex-direction:column;gap:3px;flex:1}.lj{font-size:12px;color:#8a90a0}.c h3{margin:0;font-size:14px;font-weight:500;line-height:1.35;height:38px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.c h3 em{font-style:normal;font-weight:700}
-.pr{margin-top:auto;padding-top:6px;display:flex;align-items:baseline;gap:6px}.pr b{font-size:19px;letter-spacing:-.3px}.pr s{font-size:12px;color:#9aa0ac}.vs{font-size:11px;color:#a5aab5}
-.lado{position:sticky;top:130px;display:flex;flex-direction:column;gap:14px;margin-top:26px}.cx{background:#fff;border:1px solid #eceef2;border-radius:16px;padding:16px}
-.cont-h{text-align:center;padding:18px}.cont-h b{display:block;font-size:40px;line-height:1;color:#12161f}.cont-h span{font-size:12px;font-weight:700;letter-spacing:1px;color:#8a90a0;text-transform:uppercase}
-.cx h3{margin:0 0 10px;font-size:16px}.tt{display:flex;align-items:center;gap:10px;padding:7px 0;border-top:1px solid #f1f2f5}.tt:first-of-type{border-top:0}
-.tt .n{flex:none;width:24px;height:24px;border-radius:50%;background:#eef0f3;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center}.tt.r1 .n{background:#ffcc00}.tt.r2 .n{background:#d6dae2}.tt.r3 .n{background:#e8b07a}
-.tt img{flex:none;width:44px;height:44px;object-fit:contain;border-radius:8px;border:1px solid #f1f2f5;background:#fff}.tt .x{flex:1;min-width:0}.tt .x div{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tt .x small{font-weight:800;font-size:14px}.tt .x small i{font-style:normal;color:#e22323;font-size:12px;margin-left:5px}.tt:hover .x div{text-decoration:underline}
-.sub{background:#12161f;color:#fff;border:0}.sub h3{font-size:18px}.sub ul{list-style:none;padding:0;margin:0 0 14px;font-size:14px;color:#d5d8e0}.sub li{margin:5px 0}.sub li:before{content:"✓";color:#ffcc00;font-weight:800;margin-right:8px}
-.sub .bt{justify-content:center;padding:11px}.sub .ou{text-align:center;font-size:13px;color:#9aa0ac;margin-top:10px}.sub .ou a{color:#fff;text-decoration:underline}
-.so-m{display:none}.vazio{color:#8a90a0;padding:24px 4px}
-footer{margin-top:56px;background:#14171f;color:#9aa0ac;font-size:13px;padding:44px 0 26px}footer a{color:#d5d8e0}footer a:hover{color:#fff}
-.fcol{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:32px}.fcol h4{color:#fff;font-size:14px;margin:0 0 12px}.fcol p{margin:0 0 8px;line-height:1.6}.fcol ul{list-style:none;margin:0;padding:0}.fcol li{margin:0 0 8px}
-.flog{display:flex;align-items:center;gap:8px;color:#fff;font-weight:800;font-size:18px;margin-bottom:10px}.fbx{border-top:1px solid #262a35;margin-top:30px;padding-top:18px;font-size:12px;line-height:1.6;color:#7c8291}
-.conf{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:16px}.conf div{background:#fff;border:1px solid #e6e7ea;border-radius:12px;padding:14px 16px;display:flex;gap:12px;align-items:flex-start;font-size:13px;color:#5b6170}
-.conf svg{flex:none;width:22px;height:22px;stroke:#14171f;fill:none;stroke-width:1.8}.conf b{display:block;color:#14171f;font-size:14px;margin-bottom:2px}
-@media(max-width:900px){.fcol{grid-template-columns:1fr}.conf{grid-template-columns:1fr 1fr}.hero h1{font-size:30px}}
-.hero .cta-tg{display:inline-flex;align-items:center;gap:10px;margin-top:22px;background:#ffcc00;color:#12161f;font-weight:700;font-size:16px;padding:13px 22px;border-radius:10px;}.hero .cta-tg:hover{background:#ffd633}
-.hero .cta-tg svg{width:22px;height:22px;fill:currentColor}
-.faixa-tg{margin-top:26px;border-radius:18px;background:#fff;border:1px solid #e6e7ea;color:#14171f;color:#fff;padding:22px 24px;display:flex;align-items:center;gap:18px;flex-wrap:wrap}
-.faixa-tg b{font-size:18px;display:block}.faixa-tg span{color:#5b6170;font-size:14px}.faixa-tg a{margin-left:auto;background:#229ed9;color:#fff;font-weight:700;padding:11px 18px;border-radius:10px;white-space:nowrap}
-.barra-tg{position:fixed;left:0;right:0;bottom:0;z-index:40;background:#12161f;color:#fff;display:flex;align-items:center;gap:12px;padding:10px 16px;box-shadow:0 -6px 20px #0004;transform:translateY(110%);transition:transform .3s}
-.barra-tg.on{transform:none}.barra-tg p{margin:0;font-size:14px;flex:1}.barra-tg p b{color:#ffcc00}
-.barra-tg a{background:#ffcc00;color:#12161f;font-weight:800;padding:10px 16px;border-radius:10px;white-space:nowrap}.barra-tg button{background:none;border:0;color:#8a90a0;font-size:22px;padding:0 4px}
-.pop-tg{position:fixed;inset:0;z-index:50;background:#0009;display:none;align-items:center;justify-content:center;padding:18px}.pop-tg.on{display:flex}
-.pop-tg .cx2{background:#fff;border-radius:22px;max-width:400px;width:100%;padding:26px;text-align:center;position:relative}
-.pop-tg h3{margin:6px 0 8px;font-size:24px}.pop-tg p{color:#555;margin:0 0 14px}.pop-tg ul{list-style:none;padding:0;margin:0 0 18px;text-align:left;display:inline-block}.pop-tg li{margin:6px 0}.pop-tg li:before{content:"✓";color:#16a34a;font-weight:800;margin-right:8px}
-.pop-tg a.ent{display:block;background:#229ed9;color:#fff;font-weight:800;padding:15px;border-radius:14px;font-size:18px}.pop-tg .fechar{position:absolute;right:12px;top:8px;background:none;border:0;font-size:26px;color:#999}
-.pop-tg small{display:block;margin-top:10px;color:#999}
-footer{padding-bottom:90px}
-@media(max-width:1100px){.fila{grid-auto-columns:calc((100% - 24px)/3)}}
-@media(max-width:980px){.lay{grid-template-columns:1fr}.lado{display:none}.so-m{display:block}.hero h1{font-size:36px}}
-@media(max-width:620px){.l1{gap:10px;height:56px}.logo b{display:none}.bt span{display:none}.bt{padding:8px 9px}.fila{grid-auto-columns:44%}.grid{grid-template-columns:repeat(2,1fr);gap:10px}
-.hero{padding:24px 20px;border-radius:16px}.hero h1{font-size:30px}.hero p{font-size:14px}.sh h2{font-size:18px}.seta{display:none}.pr b{font-size:17px}html{scroll-padding-top:115px}}"""
+_CSS = """*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:120px}
+body{margin:0;font:15px/1.5 Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#fff;color:#111827;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}button{font:inherit;cursor:pointer}.cont{max-width:1200px;margin:0 auto;padding:0 24px}
+.topo{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid #eef0f3}
+.l1{display:flex;align-items:center;gap:28px;height:68px}
+.logo{display:flex;align-items:center;gap:10px;white-space:nowrap}.logo svg{width:34px;height:34px}.logo b{font-size:19px;font-weight:800;letter-spacing:-.5px}.logo b span{font-weight:500;color:#6b7280;margin-left:3px}
+.pq{flex:1;max-width:520px;position:relative}.pq input{width:100%;font:inherit;font-size:14px;padding:10px 14px 10px 40px;border:1px solid #e5e7eb;border-radius:999px;background:#f9fafb;outline:none;transition:.15s}
+.pq input:focus{background:#fff;border-color:#111827;box-shadow:0 0 0 3px #1118270d}.pq svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:16px;height:16px;stroke:#9ca3af}
+.bts{margin-left:auto;display:flex;gap:8px;align-items:center}
+.bt{display:inline-flex;align-items:center;gap:8px;border-radius:999px;padding:9px 16px;font-weight:600;font-size:14px;white-space:nowrap;transition:.15s}.bt svg{width:16px;height:16px;fill:currentColor}
+.bt.tg{background:#229ed9;color:#fff}.bt.tg:hover{background:#1b8bc2}.bt.fb{border:1px solid #e5e7eb;color:#111827;padding:9px 12px}.bt.fb svg{fill:#1877f2}.bt.fb:hover{border-color:#cbd0d8}
+.l2{display:flex;gap:26px;overflow-x:auto;scrollbar-width:none;height:46px;align-items:stretch}.l2::-webkit-scrollbar{display:none}
+.chip{flex:none;border:0;background:none;padding:0;font-size:14px;font-weight:500;color:#6b7280;white-space:nowrap;border-bottom:2px solid transparent;transition:.15s}
+.chip:hover{color:#111827}.chip.on,.chip.k1{color:#111827;border-bottom-color:#111827}.chip.k2{color:#111827}
+.intro{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;flex-wrap:wrap;padding:32px 0 8px}
+.intro h1{margin:0;font-size:30px;font-weight:800;letter-spacing:-.8px}.intro p{margin:6px 0 0;color:#6b7280;font-size:14px}
+.vivo{display:inline-flex;align-items:center;gap:6px}.vivo:before{content:'';width:7px;height:7px;border-radius:50%;background:#16a34a;box-shadow:0 0 0 3px #16a34a22}
+.lay{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:40px;align-items:start}
+.sec{margin-top:36px}.sh{display:flex;align-items:center;gap:10px;margin-bottom:16px}.sh h2{margin:0;font-size:19px;font-weight:700;letter-spacing:-.4px}.sh .ic{display:none}
+.sh .vt{margin-left:auto;color:#6b7280;font-weight:500;font-size:14px;background:none;border:0;padding:0}.sh .vt:hover{color:#111827}
+.seta{width:32px;height:32px;border-radius:50%;border:1px solid #e5e7eb;background:#fff;font-size:17px;line-height:1;color:#374151}.seta:hover{border-color:#111827}
+.fila{display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% - 48px)/4);gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:2px}.fila::-webkit-scrollbar{display:none}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px}
+.c{background:#fff;border:1px solid #eef0f3;border-radius:12px;overflow:hidden;display:flex;flex-direction:column;scroll-snap-align:start;position:relative;transition:border-color .15s,box-shadow .15s}
+.c:hover{border-color:#d9dde3;box-shadow:0 6px 20px #1118270f}.c img{width:100%;aspect-ratio:1;object-fit:contain;background:#fff;padding:18px}
+.c .bd{position:absolute;left:10px;top:10px;background:#fef2f2;color:#dc2626;font-weight:700;font-size:12px;border-radius:6px;padding:3px 7px}
+.c .b{padding:0 14px 14px;display:flex;flex-direction:column;gap:4px;flex:1}.lj{font-size:11px;font-weight:600;letter-spacing:.4px;text-transform:uppercase;color:#9ca3af}
+.c h3{margin:0;font-size:14px;font-weight:500;line-height:1.4;height:39px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;color:#1f2937}.c h3 em{font-style:normal;font-weight:700;color:#111827}
+.pr{margin-top:auto;padding-top:8px;display:flex;align-items:baseline;gap:8px}.pr b{font-size:18px;font-weight:700;letter-spacing:-.3px}.pr s{font-size:13px;color:#9ca3af}.vs{font-size:11px;color:#9ca3af}
+.lado{position:sticky;top:132px;display:flex;flex-direction:column;gap:20px;margin-top:36px}
+.cx{background:#fff;border:1px solid #eef0f3;border-radius:12px;padding:18px}.cx h3{margin:0 0 8px;font-size:15px;font-weight:700}
+.cont-h{display:none}
+.tt{display:flex;align-items:center;gap:12px;padding:9px 0;border-top:1px solid #f3f4f6}.tt:first-of-type{border-top:0}
+.tt .n{flex:none;width:18px;font-size:13px;font-weight:700;color:#9ca3af;text-align:center}.tt.r1 .n,.tt.r2 .n,.tt.r3 .n{color:#111827}
+.tt img{flex:none;width:44px;height:44px;object-fit:contain;border-radius:8px;background:#fff}.tt .x{flex:1;min-width:0}.tt .x div{font-size:13px;color:#374151;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tt .x small{font-weight:700;font-size:14px}.tt .x small i{font-style:normal;color:#dc2626;font-size:12px;font-weight:600;margin-left:6px}.tt:hover .x div{color:#111827;text-decoration:underline}
+.sub{background:#f9fafb;border-color:#eef0f3}.sub .tgi{width:40px;height:40px;border-radius:50%;background:#229ed9;display:flex;align-items:center;justify-content:center;margin-bottom:12px}.sub .tgi svg{width:20px;height:20px;fill:#fff}
+.sub h3{font-size:16px}.sub p{margin:0 0 14px;font-size:13px;color:#6b7280}.sub .bt{width:100%;justify-content:center}.sub .ou{text-align:center;font-size:12px;color:#9ca3af;margin-top:10px}.sub .ou a{color:#374151;text-decoration:underline}
+.so-m{display:none}.vazio{color:#6b7280;padding:24px 0}
+.faixa-tg{margin-top:36px;border-radius:12px;background:#f9fafb;border:1px solid #eef0f3;padding:20px 24px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.faixa-tg .tgi{flex:none;width:44px;height:44px;border-radius:50%;background:#229ed9;display:flex;align-items:center;justify-content:center}.faixa-tg .tgi svg{width:22px;height:22px;fill:#fff}
+.faixa-tg b{font-size:16px;display:block}.faixa-tg span{color:#6b7280;font-size:14px}.faixa-tg a.bt{margin-left:auto}
+.conf{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;margin-top:64px;padding:28px 0;border-top:1px solid #eef0f3}
+.conf div{display:flex;gap:12px;align-items:flex-start;font-size:13px;color:#6b7280}.conf svg{flex:none;width:22px;height:22px;stroke:#111827;fill:none;stroke-width:1.6}.conf b{display:block;color:#111827;font-size:14px;margin-bottom:2px}
+footer{background:#f9fafb;border-top:1px solid #eef0f3;color:#6b7280;font-size:13px;padding:44px 0 90px}footer a{color:#374151}footer a:hover{color:#111827;text-decoration:underline}
+.fcol{display:grid;grid-template-columns:1.5fr 1fr 1.2fr;gap:40px}.fcol h4{color:#111827;font-size:14px;margin:0 0 12px}.fcol p{margin:0 0 8px;line-height:1.6}.fcol ul{list-style:none;margin:0;padding:0}.fcol li{margin:0 0 8px}
+.flog{margin-bottom:12px}.fbx{border-top:1px solid #e5e7eb;margin-top:32px;padding-top:18px;font-size:12px;line-height:1.6;color:#9ca3af}
+.barra-tg{position:fixed;left:50%;bottom:16px;z-index:40;width:min(680px,calc(100% - 24px));background:#111827;color:#fff;display:flex;align-items:center;gap:12px;padding:10px 10px 10px 18px;border-radius:999px;box-shadow:0 10px 30px #11182733;transform:translate(-50%,160%);transition:transform .3s}
+.barra-tg.on{transform:translate(-50%,0)}.barra-tg p{margin:0;font-size:14px;flex:1;color:#d1d5db}.barra-tg p b{color:#fff;font-weight:600}
+.barra-tg a{background:#229ed9;color:#fff;font-weight:600;font-size:14px;padding:9px 16px;border-radius:999px;white-space:nowrap}.barra-tg button{background:none;border:0;color:#9ca3af;font-size:20px;padding:0 8px}
+@media(max-width:1100px){.fila{grid-auto-columns:calc((100% - 32px)/3)}}
+@media(max-width:980px){.lay{grid-template-columns:minmax(0,1fr)}.lado{display:none}.so-m{display:block}.conf{grid-template-columns:1fr 1fr}.fcol{grid-template-columns:1fr}}
+@media(max-width:620px){.cont{padding:0 16px}.l1{gap:12px;height:60px}.logo b{display:none}.bt span{display:none}.bt{padding:9px 11px}.fila{grid-auto-columns:46%;gap:12px}.grid{grid-template-columns:repeat(2,1fr);gap:12px}
+.intro{padding:22px 0 0}.intro h1{font-size:24px}.sh h2{font-size:17px}.seta{display:none}.pr b{font-size:16px}.c img{padding:12px}.c .b{padding:0 10px 12px}.barra-tg p{font-size:13px}.barra-tg p b{display:none}html{scroll-padding-top:110px}}"""
 
 _JS = """const q=document.getElementById('q'),chips=[...document.querySelectorAll('.chip[data-cat]')],res=document.getElementById('res'),
 normal=document.getElementById('normal'),todos=[...document.querySelectorAll('#todos .c')];let cat='';
@@ -270,12 +267,12 @@ def _pagina(pubs: list[dict], top: list[dict]) -> str:
     ig = "https://www.instagram.com/pechinchaportugal"
     ico_tg = '<svg viewBox="0 0 24 24"><path d="M21.9 4.3 18.7 19.4c-.2 1-.9 1.3-1.8.8l-4.9-3.6-2.4 2.3c-.3.3-.5.5-1 .5l.4-5 9-8.2c.4-.4-.1-.6-.6-.2L6.3 13 1.5 11.5c-1-.3-1-1 .2-1.5l18.8-7.2c.9-.3 1.6.2 1.4 1.5z"/></svg>'
     ico_fb = '<svg viewBox="0 0 24 24"><path d="M24 12a12 12 0 1 0-13.9 11.9v-8.4H7.1V12h3V9.4c0-3 1.8-4.7 4.5-4.7 1.3 0 2.7.2 2.7.2v2.9h-1.5c-1.5 0-2 .9-2 1.9V12h3.4l-.5 3.5h-2.9v8.4A12 12 0 0 0 24 12z"/></svg>'
-    bts = f'<a class="bt tg" href="{canal}">{ico_tg}<span>Telegram</span></a>'
+    bts = f'<a class="bt tg" href="{canal}">{ico_tg}<span>Receber no Telegram</span></a>'
     if fb:
-        bts += f'<a class="bt fb" href="{fb}" target="_blank" rel="noopener">{ico_fb}<span>Facebook</span></a>'
-    sub = (f'<div class="cx sub"><h3>Recebe as pechinchas no telemóvel</h3><ul><li>100% grátis</li><li>Promoções escolhidas a dedo</li>'
-           f'<li>Alerta no momento em que o preço cai</li></ul><a class="bt tg" href="{canal}">{ico_tg}Entrar no canal do Telegram</a>'
-           + (f'<div class="ou">ou segue no <a href="{fb}" target="_blank" rel="noopener">Facebook</a></div>' if fb else "") + "</div>")
+        bts = f'<a class="bt fb" href="{fb}" target="_blank" rel="noopener" aria-label="Facebook">{ico_fb}</a>' + bts
+    sub = (f'<div class="cx sub"><span class="tgi">{ico_tg}</span><h3>Recebe as promoções no telemóvel</h3><p>Gratuito e sem registo. Avisamos-te assim que surge uma boa promoção.</p>'
+           f'<a class="bt tg" href="{canal}">Entrar no canal do Telegram</a>'
+           + (f'<div class="ou">ou segue-nos no <a href="{fb}" target="_blank" rel="noopener">Facebook</a></div>' if fb else "") + "</div>")
 
     por_cat: dict[str, list] = {}
     for p in pubs:
@@ -295,39 +292,36 @@ def _pagina(pubs: list[dict], top: list[dict]) -> str:
 <meta name="description" content="As melhores promoções da Amazon.es e outras lojas para Portugal, por categoria, atualizadas de hora a hora. Top 10 do dia.">
 <meta property="og:title" content="Pechincha PT — promoções do dia"><meta property="og:description" content="{n_hoje} promoções novas hoje. Atualizado de hora a hora.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"><style>{_CSS}</style></head><body>
-<div class="topo"><div class="cont"><div class="l1"><a class="logo" href="./"><i>P</i><b>Pechincha PT</b></a>
-<label class="pq">{pesquisa_svg}<input id="q" type="search" placeholder="Pesquisar promoções…" autocomplete="off"></label><div class="bts">{bts}</div></div>
+<div class="topo"><div class="cont"><div class="l1"><a class="logo" href="./"><svg viewBox="0 0 34 34"><rect width="34" height="34" rx="9" fill="#111827"/><path d="M9 10.5c0-.8.7-1.5 1.5-1.5h6.4c.4 0 .8.2 1.1.4l7 7c.6.6.6 1.5 0 2.1l-6.4 6.4c-.6.6-1.5.6-2.1 0l-7-7c-.3-.3-.5-.7-.5-1.1z" fill="#ffcc00"/><circle cx="13" cy="13" r="1.6" fill="#111827"/></svg><b>Pechincha<span>PT</span></b></a>
+<label class="pq">{pesquisa_svg}<input id="q" type="search" placeholder="Pesquisar produtos ou marcas" autocomplete="off"></label><div class="bts">{bts}</div></div>
 <div class="l2">{chips}</div></div></div>
 <div class="cont">
-<div class="hero"><h1>As melhores promoções do dia, <span>num só sítio.</span></h1>
-<p>Selecionamos todos os dias as maiores descidas de preço da Amazon.es com entrega em Portugal. Cada promoção mostra o preço e a hora a que foi vista.</p>
-<div class="stats"><b>{n_hoje} promoções hoje</b><b>Atualizado a {agora_dt.strftime("%H:%M")}</b></div>
-<a class="cta-tg" href="{canal}">{ico_tg}Receber as promoções no Telegram</a></div>
+<div class="intro"><div><h1>Promoções de hoje</h1><p><span class="vivo">{n_hoje} promoções selecionadas hoje · atualizado às {agora_dt.strftime("%H:%M")}</span></p></div></div>
 <div class="lay"><main>
 <section id="res" hidden class="sec"><div class="sh"><h2 id="restit">Resultados</h2></div><div class="grid" id="resgrid"></div>
-<p class="vazio" id="resvazio" hidden>Nada encontrado agora. Entra no canal do Telegram — chegam promoções novas a toda a hora.</p></section>
-<div class="conf">
-<div><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span><b>Preço com hora</b>Sabes sempre quando o preço foi visto.</span></div>
-<div><svg viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/></svg><span><b>Lojas de confiança</b>Compras feitas na própria Amazon.es.</span></div>
-<div><svg viewBox="0 0 24 24"><path d="M20 12v9H4v-9M2 7h20v5H2zM12 21V7M12 7S10 3 7.5 3 5 6 7 7m5 0s2-4 4.5-4S19 6 17 7"/></svg><span><b>Sempre grátis</b>Não pagas nada a mais por usar o site.</span></div>
-<div><svg viewBox="0 0 24 24"><path d="M4 4h16v12H8l-4 4z"/></svg><span><b>Sem registo</b>Nem email, nem conta, nem spam.</span></div>
-</div>
+<p class="vazio" id="resvazio" hidden>Nada encontrado agora. Chegam promoções novas ao longo do dia.</p></section>
 <div id="normal">
-{_secao("novas", "🔥", "Acabadas de chegar", pubs[:12])}
+{_secao("novas", "", "Acabadas de chegar", pubs[:12])}
 <div class="so-m sec">{top_cx}</div>
-<div class="faixa-tg"><div><b>As melhores promoções esgotam em poucas horas</b><span>No Telegram recebes cada promoção no momento em que sai. Grátis, sem registo.</span></div><a href="{canal}">Entrar no canal →</a></div>
-{_secao("descontos", "📉", "Maiores descontos", melhores)}
+<div class="faixa-tg"><span class="tgi">{ico_tg}</span><div><b>As melhores promoções esgotam depressa</b><span>Recebe cada uma no telemóvel, no momento em que sai.</span></div><a class="bt tg cta-tg" href="{canal}">Entrar no canal do Telegram</a></div>
+{_secao("descontos", "", "Maiores descontos", melhores)}
 <div class="so-m sec">{sub}</div>
 {blocos or '<p class="vazio">As promoções aparecem aqui ao longo do dia.</p>'}
 </div></main>
-<aside class="lado"><div class="cx cont-h"><b>{n_hoje}</b><span>promoções novas hoje</span></div>{top_cx}{sub}</aside></div>
+<aside class="lado">{sub}{top_cx}</aside></div>
+<div class="conf">
+<div><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span><b>Preço com hora</b>Cada promoção mostra quando o preço foi visto.</span></div>
+<div><svg viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/></svg><span><b>Compra segura</b>A compra é feita diretamente na Amazon.es.</span></div>
+<div><svg viewBox="0 0 24 24"><path d="M3 12h18M12 3v18"/><circle cx="12" cy="12" r="9"/></svg><span><b>Sem custos</b>Pagas o mesmo preço que na loja.</span></div>
+<div><svg viewBox="0 0 24 24"><path d="M4 4h16v12H8l-4 4z"/></svg><span><b>Sem registo</b>Nem email, nem conta, nem spam.</span></div>
+</div>
 <div id="todos" hidden>{"".join(_cartao(p) for p in pubs)}</div></div>
 <footer><div class="cont"><div class="fcol">
-<div><div class="flog"><i class="lgm">P</i>Pechincha PT</div><p>Projeto português que reúne todos os dias as melhores promoções online, para poupares tempo e dinheiro.</p><p>Encontraste um erro num preço? Fala connosco no <a href="{fb or canal}" target="_blank" rel="noopener">Facebook</a>.</p></div>
+<div><div class="flog"><a class="logo" href="./"><svg viewBox="0 0 34 34"><rect width="34" height="34" rx="9" fill="#111827"/><path d="M9 10.5c0-.8.7-1.5 1.5-1.5h6.4c.4 0 .8.2 1.1.4l7 7c.6.6.6 1.5 0 2.1l-6.4 6.4c-.6.6-1.5.6-2.1 0l-7-7c-.3-.3-.5-.7-.5-1.1z" fill="#ffcc00"/><circle cx="13" cy="13" r="1.6" fill="#111827"/></svg><b>Pechincha<span>PT</span></b></a></div><p>Projeto português que reúne todos os dias as melhores promoções online, para poupares tempo e dinheiro.</p><p>Encontraste um erro num preço? Fala connosco no <a href="{fb or canal}" target="_blank" rel="noopener">Facebook</a>.</p></div>
 <div><h4>Segue-nos</h4><ul><li><a href="{canal}">Canal do Telegram</a></li>{f'<li><a href="{fb}" target="_blank" rel="noopener">Página do Facebook</a></li>' if fb else ''}<li><a href="{ig}" target="_blank" rel="noopener">Instagram</a></li></ul></div>
 <div><h4>Como funciona</h4><p>Quando compras através dos nossos links, a loja pode pagar-nos uma pequena comissão. O preço para ti é exatamente o mesmo, e é isso que mantém o projeto gratuito.</p></div>
 </div><div class="fbx">{AVISO} Preços e disponibilidade podem mudar a qualquer momento: confirma sempre na loja antes de comprar. Última atualização: {agora_txt}.<br>© {agora_dt.year} Pechincha PT</div></div></footer>
-<div class="barra-tg" id="barra-tg"><p><b>Não percas a próxima promoção.</b> Recebe-as no Telegram, grátis.</p><a href="{canal}">Entrar no canal</a><button data-fechar="barra" aria-label="Fechar">×</button></div>
+<div class="barra-tg" id="barra-tg"><p><b>Não percas a próxima promoção.</b> Recebe-as no Telegram, grátis.</p><a href="{canal}">Entrar</a><button data-fechar="barra" aria-label="Fechar">×</button></div>
 <script>{_JS}</script>{_js_cliques()}</body></html>"""
 
 
