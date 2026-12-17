@@ -47,6 +47,34 @@ def _ffmpeg() -> str:
 
 _voz = None
 
+# pronúncia "à portuguesa" de palavras inglesas e marcas comuns nas promoções
+PRONUNCIA = {
+    "wireless": "uáiarless", "bluetooth": "blutufe", "smart": "esmárt", "smartwatch": "esmártuótch",
+    "watch": "uótch", "gaming": "guêiming", "gamer": "guêimer", "pro": "prô", "max": "mács", "mini": "míni",
+    "plus": "plâs", "air": "ér", "buds": "bâds", "headphones": "rédfones", "earbuds": "írbâds", "pack": "páque",
+    "kit": "quít", "set": "sét", "apple": "épol", "sony": "sóni", "philips": "fílips", "tommy": "tómi",
+    "hilfiger": "rílfiguer", "jeans": "djíns", "levi's": "lívais", "levis": "lívais", "nike": "náique",
+    "calvin": "cálvin", "klein": "cláin", "under": "ânder", "armour": "ármor", "redken": "rédquen",
+    "roborock": "róborróque", "braun": "bráun", "garmin": "gármin", "jbl": "jota bê éle", "usb": "u ésse bê",
+    "hd": "agá dê", "4k": "quatro cá", "tv": "tê vê", "amazon": "amázon", "echo": "éco", "kindle": "quíndel",
+    "fire": "fáier", "stick": "stíque", "iphone": "aifóne", "ipad": "aipád", "airpods": "érpóds",
+    "galaxy": "gálaxi", "black": "bléque", "decker": "déquer", "bosch": "bóche", "dyson": "dáisson",
+    "moulinex": "mulinéx", "ninja": "níndja", "fryer": "fráier", "shark": "chárque", "mustang": "mâstangue",
+    "t-shirt": "tichârt", "sneakers": "esníquers", "power": "páuer", "bank": "bânque", "powerbank": "páuer bânque",
+    "speaker": "espíquer", "home": "rôme", "light": "láit", "pod": "pód", "case": "quêis", "cover": "câver",
+    "xiaomi": "chaómi", "huawei": "uauêi", "lenovo": "lenôvo", "logitech": "lógitéque", "razer": "rêizer",
+    "steelseries": "stílsíries", "hyperx": "ráiper écs", "oral-b": "óral bê", "gillette": "jilléte",
+    "tonoshark": "tonochárque", "the": "dâ", "and": "ênde", "for": "fór", "with": "uíd", "men": "mén",
+    "women": "uímen", "sport": "spórt", "running": "râning", "dark": "dárque", "white": "uáite",
+}
+
+
+def _para_fala(texto: str) -> str:
+    def troca(m):
+        w = m.group(0)
+        return PRONUNCIA.get(w.lower(), w.capitalize() if w.isupper() and len(w) > 3 else w)
+    return re.sub(r"[A-Za-z0-9][A-Za-z0-9'\-]*", troca, texto)
+
 
 def _carregar_voz():
     global _voz
@@ -77,17 +105,27 @@ def _falar(texto: str) -> np.ndarray | None:
         return None
     buf = io.BytesIO()
     with wave.open(buf, "wb") as wf:
-        voz.synthesize_wav(texto, wf)
+        try:
+            try:
+                from piper_tts import SynthesisConfig  # type: ignore
+            except ImportError:
+                from piper import SynthesisConfig  # type: ignore
+            voz.synthesize_wav(_para_fala(texto), wf, syn_config=SynthesisConfig(length_scale=0.84, noise_w_scale=0.7))
+        except Exception:
+            voz.synthesize_wav(_para_fala(texto), wf)
     buf.seek(0)
     with wave.open(buf, "rb") as wf:
         sr, n = wf.getframerate(), wf.getnframes()
         a = np.frombuffer(wf.readframes(n), dtype=np.int16).astype(np.float32) / 32768
     if sr != SR:
-        a = np.interp(np.linspace(0, len(a) - 1, int(len(a) * SR / sr)), np.arange(len(a)), a)
+        a = np.interp(np.linspace(0, len(a) - 1, int(len(a) * SR / sr)), np.arange(len(a)), a).astype(np.float32)
+    on = np.where(np.abs(a) > 0.02)[0]                      # corta silêncios no início e no fim
+    if len(on):
+        a = a[max(0, on[0] - 400): on[-1] + 1500]
     return a
 
 
-# ── música (gerada, sem direitos) ───────────────────────────────────
+# ── música e efeitos (gerados, sem direitos) ────────────────────────
 
 _PROG = [[0, 7, 9, 5], [9, 5, 0, 7], [0, 9, 5, 7], [5, 7, 9, 9], [0, 4, 9, 5]]
 
@@ -98,7 +136,7 @@ def _nota(semitom: float) -> float:
 
 def _musica(segundos: float, semente: int) -> np.ndarray:
     rnd = random.Random(semente)
-    bpm = rnd.choice([104, 110, 116, 122])
+    bpm = rnd.choice([112, 118, 124, 128])
     tom = rnd.randint(-3, 4)
     prog = rnd.choice(_PROG)
     beat = 60 / bpm
@@ -106,35 +144,31 @@ def _musica(segundos: float, semente: int) -> np.ndarray:
     t = np.arange(n) / SR
     out = np.zeros(n, np.float32)
     compasso = beat * 4
-    menor = {9}  # o vi é menor
     for i in range(int(segundos / compasso) + 1):
         raiz = prog[i % 4] + tom
-        terca = 3 if prog[i % 4] in menor else 4
+        terca = 3 if prog[i % 4] == 9 else 4
         ini, fim = int(i * compasso * SR), min(n, int((i + 1) * compasso * SR))
         if ini >= n:
             break
         tt = t[ini:fim] - t[ini]
-        env = np.minimum(1, tt / 0.25) * np.minimum(1, (compasso - tt) / 0.1)
+        env = np.minimum(1, tt / 0.15) * np.minimum(1, (compasso - tt) / 0.1)
         pad = sum(np.sin(2 * np.pi * _nota(raiz + s) * tt) + 0.25 * np.sin(4 * np.pi * _nota(raiz + s) * tt)
                   for s in (0, terca, 7))
-        out[ini:fim] += 0.07 * pad * env
-        # baixo em colcheias
+        out[ini:fim] += 0.06 * pad * env
         for k in range(8):
             a, b = ini + int(k * beat / 2 * SR), min(fim, ini + int((k + 1) * beat / 2 * SR))
             if a >= fim:
                 break
             x = np.arange(b - a) / SR
             out[a:b] += 0.16 * np.sin(2 * np.pi * _nota(raiz - 24) * x) * np.exp(-x * 6)
-        # arpejo
         notas = [raiz + 12, raiz + 12 + terca, raiz + 19, raiz + 24]
         for k in range(16):
             a = ini + int(k * beat / 4 * SR)
-            b = min(fim, a + int(0.35 * SR))
+            b = min(fim, a + int(0.3 * SR))
             if a >= fim:
                 break
             x = np.arange(b - a) / SR
-            out[a:b] += 0.06 * np.sin(2 * np.pi * _nota(notas[(k * rnd.choice([1, 1, 3])) % 4]) * x) * np.exp(-x * 9)
-    # bateria
+            out[a:b] += 0.05 * np.sin(2 * np.pi * _nota(notas[(k * rnd.choice([1, 1, 3])) % 4]) * x) * np.exp(-x * 10)
     ruido = np.random.default_rng(semente).uniform(-1, 1, int(0.05 * SR)).astype(np.float32)
     for k in range(int(segundos / beat) + 1):
         a = int(k * beat * SR)
@@ -142,25 +176,52 @@ def _musica(segundos: float, semente: int) -> np.ndarray:
             break
         b = min(n, a + int(0.18 * SR))
         x = np.arange(b - a) / SR
-        out[a:b] += 0.45 * np.sin(2 * np.pi * (50 + 90 * np.exp(-x * 30)) * x) * np.exp(-x * 14)
+        out[a:b] += 0.5 * np.sin(2 * np.pi * (50 + 90 * np.exp(-x * 30)) * x) * np.exp(-x * 14)
         h = int((k + 0.5) * beat * SR)
         if h < n:
             m = min(n - h, len(ruido))
-            out[h:h + m] += 0.05 * ruido[:m] * np.exp(-np.arange(m) / SR * 60)
-    fade = int(1.2 * SR)
+            out[h:h + m] += 0.06 * ruido[:m] * np.exp(-np.arange(m) / SR * 60)
+    fade = int(1.0 * SR)
     out[-fade:] *= np.linspace(1, 0, fade)
-    out[: int(0.3 * SR)] *= np.linspace(0, 1, int(0.3 * SR))
     return out / (np.abs(out).max() + 1e-6)
+
+
+def _sfx_caching() -> np.ndarray:
+    """'Ka-ching' de caixa registadora para o gancho."""
+    n = int(0.9 * SR)
+    x = np.arange(n) / SR
+    clique = np.random.default_rng(1).uniform(-1, 1, n) * np.exp(-x * 80) * 0.6
+    sino = np.zeros(n)
+    for ini, f in ((0.08, 2093), (0.08, 2637), (0.08, 3136)):
+        xx = np.clip(x - ini, 0, None)
+        sino += np.sin(2 * np.pi * f * xx) * np.exp(-xx * 5) * (x >= ini)
+    return ((clique + 0.35 * sino) / 1.4).astype(np.float32)
+
+
+def _sfx_whoosh() -> np.ndarray:
+    n = int(0.35 * SR)
+    x = np.linspace(0, 1, n)
+    r = np.random.default_rng(2).uniform(-1, 1, n)
+    r = np.convolve(r, np.ones(6) / 6, "same")
+    return (r * np.sin(np.pi * x) ** 2 * 0.5).astype(np.float32)
 
 
 # ── texto falado ────────────────────────────────────────────────────
 
 def _nome_curto(titulo: str) -> str:
-    t = (titulo or "").split(" · ")[0]
-    t = re.sub(r"\(.*?\)|\[.*?\]", "", t)
-    t = re.sub(r"\s[|–—-]\s.*$|[|,;:].*$", "", t).strip()
-    pal = t.split()
-    return " ".join(pal[:6]) if pal else "Esta promoção"
+    partes = [x.strip() for x in (titulo or "").split(" · ") if x.strip()]
+    if not partes:
+        return "Esta promoção"
+    def limpa(t):
+        t = re.sub(r"\(.*?\)|\[.*?\]", "", t)
+        return re.sub(r"\s[|–—-]\s.*$|[|,;:].*$", "", t).strip()
+    marca = limpa(partes[0])
+    if len(marca.split()) <= 2 and len(partes) > 1:
+        prod = limpa(partes[1]).split()[:3]
+        nome = " ".join(prod) + " " + marca.title() if marca.isupper() else " ".join(prod) + " " + marca
+    else:
+        nome = " ".join(marca.split()[:5])
+    return nome.strip()
 
 
 def _preco_falado(p) -> str:
@@ -174,105 +235,240 @@ def _preco_txt(p) -> str:
     return f"{p:.2f}".replace(".", ",") + " €" if p else ""
 
 
-# ── imagens ─────────────────────────────────────────────────────────
+GANCHOS = [
+    "Para de pagar o preço todo! Isto está com {d} por cento de desconto.",
+    "{d} por cento de desconto. Não, não é engano.",
+    "Ninguém está a falar disto: {n} a {p}.",
+    "Se vais comprar alguma coisa esta semana, vê isto primeiro.",
+    "Encontrei {k} promoções que não vão durar. A última é a melhor.",
+]
 
-def _legenda(img: Image.Image, texto: str, y: int = 1350) -> Image.Image:
-    img = img.copy()
+
+# ── desenho ─────────────────────────────────────────────────────────
+
+FPS = 30
+BRANCO = (255, 255, 255)
+CINZA = (150, 156, 175)
+
+
+def _fonte(t):
+    return cartao._fonte(t)
+
+
+def _cartao_foto(p) -> Image.Image:
+    from .motor import _oferta_de
+    o = _oferta_de(p)
+    foto = cartao._foto(o)
+    base = Image.new("RGB", (980, 980), BRANCO)
+    if foto is not None:
+        from PIL import ImageOps
+        f = ImageOps.contain(foto.convert("RGB"), (900, 900), Image.LANCZOS)
+        base.paste(f, ((980 - f.width) // 2, (980 - f.height) // 2))
+    return base
+
+
+def _mascara(w, h, r):
+    m = Image.new("L", (w, h), 0)
+    ImageDraw.Draw(m).rounded_rectangle((0, 0, w - 1, h - 1), radius=r, fill=255)
+    return m
+
+
+_MASC = None
+
+
+def _legenda_karaoke(img, palavras, atual, idade):
+    """2-3 palavras, a palavra dita a amarelo, letra grossa com contorno — estilo CapCut."""
     d = ImageDraw.Draw(img)
-    f = cartao._fonte(74)
-    linhas = cartao._quebrar(d, texto.upper(), f, W - 180, 2)
-    alt = 40 + 92 * len(linhas)
-    d.rounded_rectangle((60, y, W - 60, y + alt), radius=36, fill=(10, 12, 22))
-    cor = cartao.AMARELO if re.search(r"\d", texto) else (255, 255, 255)
-    for i, l in enumerate(linhas):
-        d.text((W // 2, y + 20 + 46 + 92 * i), l, font=f, fill=cor, anchor="mm")
-    return img
+    escala = 1.0 + max(0, 0.18 - idade * 0.06)            # 'pop' quando aparece o grupo
+    f = _fonte(int(92 * escala))
+    txt = [w.upper() for w in palavras]
+    larg = [d.textlength(w, font=f) for w in txt]
+    esp = 26
+    total = sum(larg) + esp * (len(txt) - 1)
+    linhas = [list(range(len(txt)))] if total < W - 120 else [list(range(0, (len(txt) + 1) // 2)), list(range((len(txt) + 1) // 2, len(txt)))]
+    y = 1460
+    for lin in linhas:
+        tw = sum(larg[i] for i in lin) + esp * (len(lin) - 1)
+        x = (W - tw) / 2
+        for i in lin:
+            cor = cartao.AMARELO if i == atual else BRANCO
+            d.text((x, y), txt[i], font=f, fill=cor, stroke_width=9, stroke_fill=(0, 0, 0))
+            x += larg[i] + esp
+        y += int(110 * escala)
 
 
-def _fundo_intro(n: int) -> Image.Image:
-    img = Image.new("RGB", (W, H), cartao.NAVY)
-    d = ImageDraw.Draw(img)
-    d.text((W // 2, 520), str(n), font=cartao._fonte(420), fill=cartao.AMARELO, anchor="mm")
-    d.text((W // 2, 830), "PECHINCHAS", font=cartao._fonte(120), fill=(255, 255, 255), anchor="mm")
-    d.text((W // 2, 960), "DE HOJE", font=cartao._fonte(90), fill=cartao.AMARELO, anchor="mm")
-    d.text((W // 2, 1780), config.nome_canal.upper(), font=cartao._fonte(54), fill=(255, 255, 255), anchor="mm")
-    return img
+def _cena_produto(p, k, total, destaque=False):
+    """Devolve uma função frame(t, dur) -> Image para um produto."""
+    global _MASC
+    if _MASC is None:
+        _MASC = _mascara(900, 900, 50)
+    foto = _cartao_foto(p)
+    fundo = Image.new("RGB", (W, H), cartao.NAVY)
+    d = ImageDraw.Draw(fundo)
+    d.text((W // 2, 110), config.nome_canal.upper(), font=_fonte(44), fill=cartao.AMARELO, anchor="mm")
+    if total:
+        d.text((W - 70, 110), f"{k}/{total}", font=_fonte(40), fill=CINZA, anchor="rm")
+    preco, desc = p.get("preco"), p.get("desconto") or 0
+    if preco and desc:
+        antes = preco / (1 - desc / 100)
+        ta = _preco_txt(antes)
+        fa = _fonte(54)
+        wa = d.textlength(ta, font=fa)
+        d.text((W // 2 - 40 - wa, 1235), ta, font=fa, fill=CINZA)
+        d.line((W // 2 - 40 - wa, 1268, W // 2 - 40, 1268), fill=cartao.VERMELHO, width=6)
+        d.text((W // 2 + 10, 1220), _preco_txt(preco), font=_fonte(86), fill=cartao.AMARELO)
+    elif preco:
+        d.text((W // 2, 1265), _preco_txt(preco), font=_fonte(90), fill=cartao.AMARELO, anchor="mm")
+    d.text((W // 2, 1840), "Link no perfil · Telegram", font=_fonte(36), fill=CINZA, anchor="mm")
+
+    def frame(t, dur):
+        img = fundo.copy()
+        z = 1.0 + 0.09 * (t / max(dur, 0.1))                 # zoom lento contínuo
+        lado = int(980 / z)
+        o = (980 - lado) // 2
+        c = foto.crop((o, o, o + lado, o + lado)).resize((900, 900), Image.BILINEAR)
+        ent = min(1.0, t / 0.22)                              # entra a deslizar da direita
+        dx = int((1 - ent) ** 2 * 700)
+        img.paste(c, (90 + dx, 230), _MASC)
+        if desc:
+            pop = min(1.0, max(0.0, (t - 0.15) / 0.18))
+            if pop > 0:
+                s = 1 + (1 - pop) * 0.6
+                bw, bh = int(230 * s), int(100 * s)
+                bx, by = 990 - bw + 20 + dx, 200
+                dd = ImageDraw.Draw(img)
+                dd.rounded_rectangle((bx, by, bx + bw, by + bh), radius=bh // 2, fill=cartao.VERMELHO)
+                dd.text((bx + bw // 2, by + bh // 2), f"-{desc}%", font=_fonte(int(58 * s)), fill=BRANCO, anchor="mm")
+        return img
+    return frame
 
 
-def _fundo_fim() -> Image.Image:
-    img = Image.new("RGB", (W, H), cartao.AMARELO)
-    d = ImageDraw.Draw(img)
-    d.text((W // 2, 420), "AS PROMOÇÕES", font=cartao._fonte(96), fill=cartao.NAVY, anchor="mm")
-    d.text((W // 2, 540), "CHEGAM PRIMEIRO", font=cartao._fonte(96), fill=cartao.NAVY, anchor="mm")
-    d.text((W // 2, 660), "AO TELEGRAM", font=cartao._fonte(96), fill=cartao.VERMELHO, anchor="mm")
-    d.rounded_rectangle((140, 820, W - 140, 1000), radius=60, fill=cartao.NAVY)
-    d.text((W // 2, 910), "LINK NO PERFIL", font=cartao._fonte(72), fill=cartao.AMARELO, anchor="mm")
-    d.text((W // 2, 1100), config.link_canal.replace("https://", ""), font=cartao._fonte(48), fill=cartao.NAVY, anchor="mm")
-    return img
+def _cena_gancho(p, k):
+    global _MASC
+    if _MASC is None:
+        _MASC = _mascara(900, 900, 50)
+    foto = _cartao_foto(p)
+    desc = p.get("desconto") or 0
+
+    def frame(t, dur):
+        img = Image.new("RGB", (W, H), cartao.NAVY)
+        z = 1.12 - 0.08 * min(1, t / dur)
+        lado = int(980 / z)
+        o = (980 - lado) // 2
+        c = foto.crop((o, o, o + lado, o + lado)).resize((900, 900), Image.BILINEAR)
+        img.paste(c, (90, 420), _MASC)
+        d = ImageDraw.Draw(img)
+        s = 1 + max(0, (0.25 - t) / 0.25) * 0.5                # o desconto "bate" no ecrã
+        f = _fonte(int(230 * s))
+        d.text((W // 2, 250), f"-{desc}%", font=f, fill=cartao.VERMELHO, anchor="mm", stroke_width=12, stroke_fill=BRANCO)
+        if t < 0.08:                                           # flash
+            img = Image.blend(img, Image.new("RGB", (W, H), BRANCO), 0.7)
+        return img
+    return frame
 
 
-def _pedacos(texto: str, max_pal: int = 4) -> list[str]:
-    p = texto.split()
-    return [" ".join(p[i:i + max_pal]) for i in range(0, len(p), max_pal)] or [texto]
+def _cena_fim():
+    fundo = Image.new("RGB", (W, H), cartao.AMARELO)
+    d = ImageDraw.Draw(fundo)
+    for i, (txt, cor) in enumerate((("AS PROMOÇÕES", cartao.NAVY), ("CHEGAM PRIMEIRO", cartao.NAVY), ("AO TELEGRAM", cartao.VERMELHO))):
+        d.text((W // 2, 380 + i * 125), txt, font=_fonte(100), fill=cor, anchor="mm")
+    d.text((W // 2, 1180), config.link_canal.replace("https://", ""), font=_fonte(50), fill=cartao.NAVY, anchor="mm")
+
+    def frame(t, dur):
+        img = fundo.copy()
+        dd = ImageDraw.Draw(img)
+        b = int(abs(np.sin(t * 5)) * 30)                      # botão a "respirar"
+        dd.rounded_rectangle((140 - b // 2, 830 - b // 2, W - 140 + b // 2, 1030 + b // 2), radius=70, fill=cartao.NAVY)
+        dd.text((W // 2, 930), "LINK NO PERFIL", font=_fonte(72), fill=cartao.AMARELO, anchor="mm")
+        return img
+    return frame
 
 
 # ── montagem ────────────────────────────────────────────────────────
 
 def gerar(itens: list[dict], semente: int | None = None) -> tuple[Path, str]:
     """Cria o MP4 e devolve (caminho, resumo para a legenda da publicação)."""
-    from .motor import _oferta_de
     semente = semente if semente is not None else int(time.time())
+    rnd = random.Random(semente)
     itens = sorted(itens, key=lambda p: p["desconto"] or 0)   # o melhor fica para o fim
-    cenas = [(_fundo_intro(len(itens)), f"{len(itens)} pechinchas que encontrei hoje. A última é a melhor.")]
-    for p in itens:
-        img = Image.open(io.BytesIO(cartao.gerar_story(_oferta_de(p)))).convert("RGB")
-        fala = _nome_curto(p["titulo"])
-        if p.get("desconto"):
-            fala += f", com {p['desconto']} por cento de desconto"
+    melhor = itens[-1]
+    gancho = rnd.choice(GANCHOS).format(d=melhor.get("desconto") or 0, n=_nome_curto(melhor["titulo"]),
+                                        p=_preco_falado(melhor.get("preco")), k=len(itens))
+    cenas = [(_cena_gancho(melhor, len(itens)), gancho, True)]
+    for i, p in enumerate(itens, 1):
+        nome = _nome_curto(p["titulo"])
+        fala = ("E a melhor: " if i == len(itens) else "") + nome
         if p.get("preco"):
-            fala += f", agora a {_preco_falado(p['preco'])}"
-        cenas.append((img, fala + "."))
-    cenas.append((_fundo_fim(), "Estas promoções acabam depressa. Entra no nosso canal do Telegram, o link está no perfil."))
+            fala += f" a {_preco_falado(p['preco'])}"
+        if p.get("desconto"):
+            fala += f", menos {p['desconto']} por cento."
+        cenas.append((_cena_produto(p, i, len(itens)), fala, False))
+    cenas.append((_cena_fim(), "Segue o nosso Telegram, as promoções chegam lá primeiro. Link no perfil!", False))
 
-    tmp = PASTA / f"tmp_{semente}"
-    tmp.mkdir(exist_ok=True)
-    lista, voz_partes, k = [], [], 0
-    for img, fala in cenas:
+    partes, plano = [], []          # plano: (frame_fn, dur, palavras_com_tempos)
+    for fn, fala, _g in cenas:
         a = _falar(fala)
-        dur = max(2.6, (len(a) / SR + 0.45) if a is not None else len(fala) / 14)
-        voz_partes.append(np.concatenate([a, np.zeros(int(SR * dur) - len(a), np.float32)]) if a is not None
-                          else np.zeros(int(SR * dur), np.float32))
-        peds = _pedacos(fala)
-        tot = sum(len(x) for x in peds)
-        for ped in peds:
-            f = tmp / f"{k:03d}.jpg"
-            _legenda(img, ped).save(f, "JPEG", quality=88)
-            lista.append((f, dur * len(ped) / tot))
-            k += 1
-    with open(tmp / "lista.txt", "w") as fh:
-        for f, d in lista:
-            fh.write(f"file '{f.name}'\nduration {d:.3f}\n")
-        fh.write(f"file '{lista[-1][0].name}'\n")
-    voz = np.concatenate(voz_partes)
-    mus = _musica(len(voz) / SR + 0.1, semente)[: len(voz)]
+        dur = (len(a) / SR + 0.12) if a is not None else max(2.0, len(fala) / 15)
+        if a is None:
+            a = np.zeros(0, np.float32)
+        partes.append(np.concatenate([a, np.zeros(int(SR * dur) - len(a), np.float32)]))
+        pal = fala.replace(" por cento", "%").split()
+        pal = [w for w in pal if w]
+        pesos = np.array([len(w) + 2 for w in pal], float)
+        fim_fala = (len(a) / SR) if len(a) else dur
+        tempos = np.concatenate([[0], np.cumsum(pesos) / pesos.sum() * fim_fala])
+        plano.append((fn, dur, pal, tempos))
+    voz = np.concatenate(partes)
+    n = len(voz)
+    mus = _musica(n / SR + 0.1, semente)[:n]
+    sfx = np.zeros(n, np.float32)
+    c = _sfx_caching()
+    sfx[: len(c)] += c[: n]
+    pos = 0
+    w = _sfx_whoosh()
+    for _fn, dur, _p, _t in plano[:-1]:
+        pos += int(dur * SR)
+        a = max(0, pos - len(w) // 2)
+        sfx[a: a + len(w)] += w[: max(0, min(len(w), n - a))]
     if np.abs(voz).max() > 0:
         env = np.convolve(np.abs(voz), np.ones(2205) / 2205, "same")
-        duck = np.where(env > 0.01, 0.13, 0.32)
-        duck = np.convolve(duck, np.ones(4410) / 4410, "same")
-        mix = voz * 0.95 + mus * duck
+        duck = np.convolve(np.where(env > 0.01, 0.14, 0.32), np.ones(4410) / 4410, "same")
+        mix = voz * 0.95 + mus * duck + sfx * 0.5
     else:
-        mix = mus * 0.6
+        mix = mus * 0.6 + sfx * 0.5
     mix = (mix / max(1.0, np.abs(mix).max()) * 32000).astype(np.int16)
+    tmp = PASTA / f"tmp_{semente}"
+    tmp.mkdir(exist_ok=True)
     with wave.open(str(tmp / "audio.wav"), "wb") as wf:
         wf.setnchannels(1); wf.setsampwidth(2); wf.setframerate(SR)
         wf.writeframes(mix.tobytes())
     saida = PASTA / f"reel_{semente}.mp4"
-    cmd = [_ffmpeg(), "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", str(tmp / "lista.txt"),
-           "-i", str(tmp / "audio.wav"), "-vf", "fps=30,format=yuv420p", "-c:v", "libx264", "-preset", "veryfast",
-           "-crf", "23", "-threads", "1", "-c:a", "aac", "-b:a", "128k", "-ar", "44100", "-shortest",
-           "-movflags", "+faststart", str(saida)]
-    subprocess.run(cmd, check=True, cwd=tmp, timeout=600)
+    cmd = [_ffmpeg(), "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}",
+           "-r", str(FPS), "-i", "-", "-i", str(tmp / "audio.wav"), "-c:v", "libx264", "-preset", "veryfast",
+           "-crf", "23", "-pix_fmt", "yuv420p", "-threads", "1", "-c:a", "aac", "-b:a", "128k", "-ar", "44100",
+           "-shortest", "-movflags", "+faststart", str(saida)]
+    proc = subprocess.Popen(cmd, stdin=subprocess.PIPE)
+    try:
+        for fn, dur, pal, tempos in plano:
+            nf = int(round(dur * FPS))
+            for f in range(nf):
+                t = f / FPS
+                img = fn(t, dur)
+                if pal:
+                    i = int(np.searchsorted(tempos, t, side="right") - 1)
+                    i = min(max(i, 0), len(pal) - 1)
+                    g0 = (i // 3) * 3
+                    grupo = pal[g0:g0 + 3]
+                    _legenda_karaoke(img, grupo, i - g0, t - tempos[g0])
+                proc.stdin.write(img.tobytes())
+        proc.stdin.close()
+        proc.wait(timeout=600)
+    finally:
+        if proc.poll() is None:
+            proc.kill()
     shutil.rmtree(tmp, ignore_errors=True)
+    if proc.returncode:
+        raise RuntimeError("ffmpeg falhou")
     for velho in sorted(PASTA.glob("reel_*.mp4"))[:-6]:
         velho.unlink(missing_ok=True)
     resumo = "\n".join(f"{i}) {_nome_curto(p['titulo'])}" + (f" · -{p['desconto']}%" if p.get("desconto") else "")
