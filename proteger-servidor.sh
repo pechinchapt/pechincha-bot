@@ -42,9 +42,39 @@ Persistent=false
 WantedBy=timers.target
 UNIT
 
+echo "extra: vigilância da internet (religa a rede e, se preciso, reinicia o servidor)"
+cat > /usr/local/bin/pechincha-rede.sh <<'NET'
+#!/usr/bin/env bash
+F=/var/tmp/pechincha-rede.falhas
+if curl -s -m 15 -o /dev/null https://api.telegram.org || curl -s -m 15 -o /dev/null https://1.1.1.1; then
+  echo 0 > "$F"; exit 0
+fi
+n=$(( $(cat "$F" 2>/dev/null || echo 0) + 1 )); echo "$n" > "$F"
+logger -t pechincha-rede "sem internet ($n verificações seguidas)"
+if [ "$n" -eq 2 ]; then systemctl restart systemd-networkd 2>/dev/null || netplan apply 2>/dev/null; systemctl restart pechincha-bot; fi
+if [ "$n" -ge 4 ]; then echo 0 > "$F"; logger -t pechincha-rede "a reiniciar o servidor"; systemctl reboot; fi
+NET
+chmod +x /usr/local/bin/pechincha-rede.sh
+cat > /etc/systemd/system/pechincha-rede.service <<'UNIT'
+[Unit]
+Description=Vigilancia da internet do Pechincha PT
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/pechincha-rede.sh
+UNIT
+cat > /etc/systemd/system/pechincha-rede.timer <<'UNIT'
+[Unit]
+Description=Verifica a internet de 5 em 5 minutos
+[Timer]
+OnBootSec=5min
+OnUnitActiveSec=5min
+[Install]
+WantedBy=timers.target
+UNIT
+
 echo "5/5 aplicar"
 systemctl daemon-reload
-systemctl enable --now pechincha-reinicio.timer >/dev/null
+systemctl enable --now pechincha-reinicio.timer pechincha-rede.timer >/dev/null
 systemctl restart pechincha-bot
 sleep 5
 systemctl is-active pechincha-bot && echo "OK: proteções instaladas e bot a correr."
