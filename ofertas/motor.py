@@ -165,7 +165,7 @@ def itens_top10() -> list[dict]:
     inicio = agora().replace(hour=0, minute=0, second=0, microsecond=0)
     vistos, itens = set(), []
     for p in sorted(db.publicadas_desde(inicio), key=lambda p: (p["desconto"] or 0), reverse=True):
-        if p["uid"] in vistos:
+        if p["uid"] in vistos or (p["desconto"] or 0) > 80:  # >80% costuma ser preço "antes" errado
             continue
         vistos.add(p["uid"])
         itens.append(p)

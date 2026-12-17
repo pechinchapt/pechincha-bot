@@ -169,7 +169,7 @@ body{background:var(--bg)}
 .pop .lst{padding:14px 20px 4px}.pop .it{display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid #f0f1f4}.pop .it:last-child{border-bottom:0}
 .pop .it img{width:46px;height:46px;object-fit:contain;flex:none}.pop .it div{flex:1;min-width:0;font-size:13px;color:#344054}.pop .it div span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pop .it b{font-size:14px;color:var(--ink)}.pop .it i{font-style:normal;background:var(--vm);color:#fff;font-weight:700;font-size:12px;border-radius:6px;padding:2px 6px}
 .pop .bx{padding:14px 20px 20px}.pop .go{display:flex;align-items:center;justify-content:center;gap:9px;background:var(--am);color:var(--ink);font-weight:800;font-size:16px;padding:14px;border-radius:12px}.pop .go svg{width:18px;height:18px;fill:var(--ink)}.pop .go:hover{background:var(--am2)}
-.pop .nao{display:block;width:100%;margin-top:8px;background:none;border:0;color:#98a2b3;font-size:13px;padding:6px}.pop .ok{display:flex;justify-content:center;gap:14px;margin-top:10px;font-size:12px;color:#667085}
+.pop .go2{display:flex;align-items:center;justify-content:center;gap:9px;margin-top:8px;border:1px solid var(--ln);color:var(--ink);font-weight:700;font-size:15px;padding:12px;border-radius:12px}.pop .go2 svg{width:18px;height:18px;fill:#1877f2}.pop .go2:hover{background:#f2f4f7}.pop .nao{display:block;width:100%;margin-top:8px;background:none;border:0;color:#98a2b3;font-size:13px;padding:6px}.pop .ok{display:flex;justify-content:center;gap:14px;margin-top:10px;font-size:12px;color:#667085}
 .toast{position:fixed;left:16px;bottom:84px;z-index:45;width:min(360px,calc(100% - 32px));background:#fff;border:1px solid var(--ln);border-radius:14px;box-shadow:0 14px 40px rgba(11,18,32,.18);display:flex;gap:12px;padding:12px;align-items:center;transform:translateX(-120%);transition:transform .35s cubic-bezier(.2,.8,.2,1)}
 .toast.on{transform:none}.toast img{width:52px;height:52px;object-fit:contain;flex:none}.toast .tx{flex:1;min-width:0;font-size:12px;color:#667085}.toast .tx b{display:block;color:var(--ink);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .toast .tx em{font-style:normal;color:var(--vm);font-weight:700}.toast .tx a{display:inline-block;margin-top:5px;font-weight:700;color:var(--ink);background:var(--am);border-radius:8px;padding:4px 9px}.toast .fx{align-self:flex-start;background:none;border:0;color:#98a2b3;font-size:16px}
@@ -249,6 +249,7 @@ def _titulo_html(t: str) -> str:
 
 
 LOJA = {"amazon": "Amazon.es", "aliexpress": "AliExpress"}
+FB_GRUPO = "https://www.facebook.com/groups/1684188739917527"
 
 
 def _cartao(p, ident: str = "") -> str:
@@ -323,7 +324,7 @@ def _js_cliques() -> str:
             "if(a&&LA)document.querySelectorAll('a[href*=\"t.me/\"]').forEach(function(l){l.href=LA});"
             "env({u:'visita',a:a});"
             "document.addEventListener('click',function(e){var l=e.target.closest&&e.target.closest('a');if(!l)return;"
-            "var u=l.getAttribute('data-u');if(!u&&/t\\.me\\//.test(l.href))u='telegram';if(!u)return;"
+            "var u=l.getAttribute('data-u');if(!u&&/t\\.me\\//.test(l.href))u='telegram';if(!u&&/facebook\\.com\\/groups/.test(l.href))u='fbgrupo';if(!u)return;"
             "var h=l.querySelector('h3,.x div');env({u:u,t:(h?h.textContent:'').slice(0,90),a:a})},true)})()</script>")
 
 
@@ -347,10 +348,10 @@ def _pagina(pubs: list[dict], top: list[dict]) -> str:
     ico_fb = '<svg viewBox="0 0 24 24"><path d="M24 12a12 12 0 1 0-13.9 11.9v-8.4H7.1V12h3V9.4c0-3 1.8-4.7 4.5-4.7 1.3 0 2.7.2 2.7.2v2.9h-1.5c-1.5 0-2 .9-2 1.9V12h3.4l-.5 3.5h-2.9v8.4A12 12 0 0 0 24 12z"/></svg>'
     bts = f'<a class="bt tg" href="{canal}">{ico_tg}<span>Receber no Telegram</span></a>'
     if fb:
-        bts = f'<a class="bt fb" href="{fb}" target="_blank" rel="noopener" aria-label="Facebook">{ico_fb}</a>' + bts
+        bts = f'<a class="bt fb" href="{FB_GRUPO}" target="_blank" rel="noopener" aria-label="Grupo do Facebook">{ico_fb}</a>' + bts
     sub = (f'<div class="cx sub"><span class="tgi">{ico_tg}</span><h3>Recebe as promoções no telemóvel</h3><p>Gratuito e sem registo. Avisamos-te assim que surge uma boa promoção.</p>'
            f'<a class="bt tg" href="{canal}">Entrar no canal do Telegram</a>'
-           + (f'<div class="ou">ou segue-nos no <a href="{fb}" target="_blank" rel="noopener">Facebook</a></div>' if fb else "") + "</div>")
+           + f'<div class="ou">ou junta-te ao nosso <a href="{FB_GRUPO}" target="_blank" rel="noopener">grupo do Facebook</a></div>' + "</div>")
 
     hoje_p = [p for p in pubs if p["publicada_em"][:10] == hoje] or pubs
     com_d = [p["desconto"] for p in hoje_p if p["desconto"] and p["desconto"] <= 80]
@@ -442,14 +443,14 @@ def _pagina(pubs: list[dict], top: list[dict]) -> str:
 <div id="todos" hidden>{"".join(_cartao(p) for p in pubs)}</div></div>
 <footer><div class="cont"><div class="fcol">
 <div><div class="flog"><a class="logo" href="./"><svg viewBox="0 0 34 34"><rect width="34" height="34" rx="9" fill="#111827"/><path d="M9 10.5c0-.8.7-1.5 1.5-1.5h6.4c.4 0 .8.2 1.1.4l7 7c.6.6.6 1.5 0 2.1l-6.4 6.4c-.6.6-1.5.6-2.1 0l-7-7c-.3-.3-.5-.7-.5-1.1z" fill="#ffcc00"/><circle cx="13" cy="13" r="1.6" fill="#111827"/></svg><b>Pechincha<span>PT</span></b></a></div><p>Projeto português que reúne todos os dias as melhores promoções online, para poupares tempo e dinheiro.</p><p>Encontraste um erro num preço? Fala connosco no <a href="{fb or canal}" target="_blank" rel="noopener">Facebook</a>.</p></div>
-<div><h4>Segue-nos</h4><ul><li><a href="{canal}">Canal do Telegram</a></li>{f'<li><a href="{fb}" target="_blank" rel="noopener">Página do Facebook</a></li>' if fb else ''}<li><a href="{ig}" target="_blank" rel="noopener">Instagram</a></li></ul></div>
+<div><h4>Segue-nos</h4><ul><li><a href="{canal}">Canal do Telegram</a></li>{f'<li><a href="{fb}" target="_blank" rel="noopener">Página do Facebook</a></li>' if fb else ''}<li><a href="{FB_GRUPO}" target="_blank" rel="noopener">Grupo do Facebook</a></li><li><a href="{ig}" target="_blank" rel="noopener">Instagram</a></li></ul></div>
 <div><h4>Como funciona</h4><p>Quando compras através dos nossos links, a loja pode pagar-nos uma pequena comissão. O preço para ti é exatamente o mesmo, e é isso que mantém o projeto gratuito.</p></div>
 </div><div class="fbx">{AVISO} Preços e disponibilidade podem mudar a qualquer momento: confirma sempre na loja antes de comprar. Última atualização: {agora_txt}.<br>© {agora_dt.year} Pechincha PT</div></div></footer>
 <div class="barra-tg" id="barra-tg"><p><b>Não percas a próxima promoção.</b> Recebe-as no Telegram, grátis.</p><a href="{canal}">Entrar</a><button data-fechar="barra" aria-label="Fechar">×</button></div>
 <div class="pop" id="pop" role="dialog" aria-modal="true" aria-labelledby="popT"><div class="cx3">
 <div class="tp"><button class="x" data-pf aria-label="Fechar">×</button><div class="ic3">{ico_tg}</div><small>Canal grátis no Telegram</small>
 <h3 id="popT">Os descontos chegam primeiro ao Telegram.</h3><p>As melhores promoções esgotam em poucas horas. No nosso canal recebes cada uma no momento em que aparece, antes de chegar ao site.</p></div>
-<div class="bx"><a class="go" href="{canal}">Fica a par de tudo · Entrar no canal</a><button class="nao" data-pf>Agora não</button>
+<div class="bx"><a class="go" href="{canal}">Fica a par de tudo · Entrar no canal</a><a class="go2" href="{FB_GRUPO}" target="_blank" rel="noopener">{ico_fb}Prefiro o grupo do Facebook</a><button class="nao" data-pf>Agora não</button>
 <div class="ok"><span>✓ Grátis</span><span>✓ Sem registo</span><span>✓ Sais quando quiseres</span></div></div></div></div>
 <script>{_JS}</script>{_js_cliques()}</body></html>"""
 

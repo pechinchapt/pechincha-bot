@@ -27,7 +27,7 @@ def _ler() -> dict:
 def registar(dados: dict, ip: str = "") -> bool:
     uid = str(dados.get("u") or "")[:60]
     titulo = str(dados.get("t") or "")[:90]
-    tipo = {"telegram": "telegram", "visita": "visita"}.get(uid, "produto")
+    tipo = {"telegram": "telegram", "visita": "visita", "fbgrupo": "fbgrupo"}.get(uid, "produto")
     anuncio = bool(dados.get("a"))
     if not uid:
         return False
@@ -43,7 +43,10 @@ def registar(dados: dict, ip: str = "") -> bool:
     with _TRANCA:
         d = _ler()
         x = d.setdefault(dia, {"total": 0, "anuncio": 0, "telegram": 0, "telegram_anuncio": 0, "produtos": {}})
-        if tipo == "visita":
+        if tipo == "fbgrupo":
+            x["fbgrupo"] = x.get("fbgrupo", 0) + 1
+            x["fbgrupo_anuncio"] = x.get("fbgrupo_anuncio", 0) + anuncio
+        elif tipo == "visita":
             x["visitas"] = x.get("visitas", 0) + 1
             x["visitas_anuncio"] = x.get("visitas_anuncio", 0) + anuncio
         elif tipo == "telegram":

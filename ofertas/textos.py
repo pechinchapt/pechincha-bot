@@ -24,8 +24,6 @@ def _quando(o: Oferta) -> str:
 def _urgencia(o: Oferta) -> str | None:
     if not config.urgencia:
         return None
-    if o.minimo_historico:
-        return "⏳ Preço mais baixo de sempre — costuma esgotar depressa"
     if (o.desconto or 0) >= 50:
         return "⏳ Desconto raro — os preços mudam sem aviso"
     return "⏳ Os preços mudam a qualquer momento"
@@ -85,11 +83,9 @@ def _corpo_dibbs(o: Oferta, html: bool) -> list[str]:
             p += f" (antes {preco_pt(o.preco_original)})"
         topo.append(p)
     linhas = [f"🔥 {b(' | '.join(topo))}" if topo else "🔥 " + b("Promoção"), f"▪️ {titulo}", ""]
-    if o.minimo_historico:
-        linhas.append("✅ Mínimo histórico")
     if o.cupao:
         linhas.append(f"🎟️ Cupão: <code>{escape(o.cupao)}</code>" if html else f"🎟️ Cupão: {o.cupao}")
-    for e in o.extras[:2]:
+    for e in [x for x in o.extras if "mínimo" not in x.lower() and "minimo" not in x.lower()][:2]:
         linhas.append(escape(e) if html else e)
     u = _urgencia(o)
     if u:
@@ -101,11 +97,9 @@ def _corpo_completo(o: Oferta, html: bool) -> list[str]:
     titulo = escape(o.titulo[:160]) if html else o.titulo[:160]
     linhas = [f"🔥 <b>{titulo}</b>" if html else f"🔥 {titulo}", ""]
     linhas += _linha_preco(o, html)
-    if o.minimo_historico:
-        linhas.append("📉 Mínimo histórico")
     if o.cupao:
         linhas.append(f"🎟️ Cupão: <code>{escape(o.cupao)}</code>" if html else f"🎟️ Cupão: {o.cupao}")
-    for e in o.extras[:2]:
+    for e in [x for x in o.extras if "mínimo" not in x.lower() and "minimo" not in x.lower()][:2]:
         linhas.append(escape(e) if html else e)
     u = _urgencia(o)
     if u:
