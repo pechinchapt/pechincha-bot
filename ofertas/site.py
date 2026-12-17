@@ -160,7 +160,20 @@ body{background:var(--bg)}
 .faixa-tg{background:linear-gradient(135deg,#fff8e1,#fff);border-color:#ffe7a3}
 .dica{margin-top:36px;display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.dica div{background:#fff;border:1px solid var(--ln);border-radius:14px;padding:18px}.dica b{display:block;margin-bottom:6px;font-size:15px}.dica p{margin:0;font-size:13px;color:var(--mu);line-height:1.55}.dica i{font-style:normal;display:inline-flex;width:30px;height:30px;border-radius:9px;background:#fff4cc;align-items:center;justify-content:center;margin-bottom:10px;font-weight:800;color:#8a6200}
 .barra-tg{background:var(--ink)}.barra-tg a{background:var(--am);color:var(--ink)}
-@media(max-width:900px){.hero2{grid-template-columns:1fr;padding:26px 22px}.hero2 h1{font-size:28px}.dest{display:none}.dica{grid-template-columns:1fr}.ord{margin-left:0}}"""
+@media(max-width:900px){.hero2{grid-template-columns:1fr;padding:26px 22px}.hero2 h1{font-size:28px}.dest{display:none}.dica{grid-template-columns:1fr}.ord{margin-left:0}}
+.pop{position:fixed;inset:0;z-index:60;background:rgba(11,18,32,.62);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:16px;opacity:0;pointer-events:none;transition:opacity .25s}
+.pop.on{opacity:1;pointer-events:auto}.pop .cx3{background:#fff;border-radius:20px;max-width:440px;width:100%;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.4);transform:translateY(14px) scale(.98);transition:transform .25s}.pop.on .cx3{transform:none}
+.pop .ic3{width:52px;height:52px;border-radius:14px;background:var(--am);display:flex;align-items:center;justify-content:center;margin-bottom:16px}.pop .ic3 svg{width:26px;height:26px;fill:var(--ink)}.pop h3{font-size:27px!important;margin-bottom:10px!important}.pop .tp{padding:30px 28px 24px!important;background:radial-gradient(500px 160px at 90% -20%,rgba(255,194,26,.25),transparent 60%),linear-gradient(135deg,var(--ink),var(--ink2));color:#fff;padding:24px 24px 20px;position:relative}
+.pop .tp small{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--am);margin-bottom:8px}.pop h3{margin:0 0 6px;font-size:23px;line-height:1.2;letter-spacing:-.4px}.pop .tp p{margin:0;color:#b8c0d0;font-size:14px}
+.pop .x{position:absolute;top:10px;right:12px;background:rgba(255,255,255,.1);border:0;color:#fff;width:30px;height:30px;border-radius:50%;font-size:18px;line-height:1}
+.pop .lst{padding:14px 20px 4px}.pop .it{display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid #f0f1f4}.pop .it:last-child{border-bottom:0}
+.pop .it img{width:46px;height:46px;object-fit:contain;flex:none}.pop .it div{flex:1;min-width:0;font-size:13px;color:#344054}.pop .it div span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pop .it b{font-size:14px;color:var(--ink)}.pop .it i{font-style:normal;background:var(--vm);color:#fff;font-weight:700;font-size:12px;border-radius:6px;padding:2px 6px}
+.pop .bx{padding:14px 20px 20px}.pop .go{display:flex;align-items:center;justify-content:center;gap:9px;background:var(--am);color:var(--ink);font-weight:800;font-size:16px;padding:14px;border-radius:12px}.pop .go svg{width:18px;height:18px;fill:var(--ink)}.pop .go:hover{background:var(--am2)}
+.pop .nao{display:block;width:100%;margin-top:8px;background:none;border:0;color:#98a2b3;font-size:13px;padding:6px}.pop .ok{display:flex;justify-content:center;gap:14px;margin-top:10px;font-size:12px;color:#667085}
+.toast{position:fixed;left:16px;bottom:84px;z-index:45;width:min(360px,calc(100% - 32px));background:#fff;border:1px solid var(--ln);border-radius:14px;box-shadow:0 14px 40px rgba(11,18,32,.18);display:flex;gap:12px;padding:12px;align-items:center;transform:translateX(-120%);transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.toast.on{transform:none}.toast img{width:52px;height:52px;object-fit:contain;flex:none}.toast .tx{flex:1;min-width:0;font-size:12px;color:#667085}.toast .tx b{display:block;color:var(--ink);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.toast .tx em{font-style:normal;color:var(--vm);font-weight:700}.toast .tx a{display:inline-block;margin-top:5px;font-weight:700;color:var(--ink);background:var(--am);border-radius:8px;padding:4px 9px}.toast .fx{align-self:flex-start;background:none;border:0;color:#98a2b3;font-size:16px}
+@media(max-width:620px){.toast{bottom:76px;left:8px;width:calc(100% - 16px)}}"""
 
 _JS = """const q=document.getElementById('q'),chips=[...document.querySelectorAll('.chip[data-cat]')],res=document.getElementById('res'),
 normal=document.getElementById('normal'),todos=[...document.querySelectorAll('#todos .c')];let cat='';
@@ -182,7 +195,11 @@ document.querySelectorAll('.vt[data-cat]').forEach(b=>b.onclick=()=>escolher(b.d
 const barra=document.getElementById('barra-tg');
 window.addEventListener('scroll',()=>{barra.classList.toggle('on',scrollY>600)},{passive:true});
 document.querySelectorAll('[data-fechar]').forEach(b=>b.onclick=()=>barra.classList.remove('on'));
-document.querySelectorAll('.seta').forEach(b=>b.onclick=()=>{const f=document.getElementById(b.dataset.f);f.scrollBy({left:(b.dataset.d==='1'?1:-1)*f.clientWidth*.9,behavior:'smooth'})});"""
+document.querySelectorAll('.seta').forEach(b=>b.onclick=()=>{const f=document.getElementById(b.dataset.f);f.scrollBy({left:(b.dataset.d==='1'?1:-1)*f.clientWidth*.9,behavior:'smooth'})});
+(function(){var pop=document.getElementById('pop');function fechar(){pop.classList.remove('on')}
+document.querySelectorAll('[data-pf]').forEach(function(b){b.onclick=fechar});pop.onclick=function(e){if(e.target===pop)fechar()};document.addEventListener('keydown',function(e){if(e.key==='Escape')fechar()});
+var visto=false;try{visto=!!sessionStorage.getItem('popv')}catch(e){}
+if(!visto){setTimeout(function(){pop.classList.add('on');try{sessionStorage.setItem('popv','1')}catch(e){}},1000)}})();"""
 
 
 def _preco(v):
@@ -402,6 +419,11 @@ def _pagina(pubs: list[dict], top: list[dict]) -> str:
 <div><h4>Como funciona</h4><p>Quando compras através dos nossos links, a loja pode pagar-nos uma pequena comissão. O preço para ti é exatamente o mesmo, e é isso que mantém o projeto gratuito.</p></div>
 </div><div class="fbx">{AVISO} Preços e disponibilidade podem mudar a qualquer momento: confirma sempre na loja antes de comprar. Última atualização: {agora_txt}.<br>© {agora_dt.year} Pechincha PT</div></div></footer>
 <div class="barra-tg" id="barra-tg"><p><b>Não percas a próxima promoção.</b> Recebe-as no Telegram, grátis.</p><a href="{canal}">Entrar</a><button data-fechar="barra" aria-label="Fechar">×</button></div>
+<div class="pop" id="pop" role="dialog" aria-modal="true" aria-labelledby="popT"><div class="cx3">
+<div class="tp"><button class="x" data-pf aria-label="Fechar">×</button><div class="ic3">{ico_tg}</div><small>Canal grátis no Telegram</small>
+<h3 id="popT">Os descontos chegam primeiro ao Telegram.</h3><p>As melhores promoções esgotam em poucas horas. No nosso canal recebes cada uma no momento em que aparece, antes de chegar ao site.</p></div>
+<div class="bx"><a class="go" href="{canal}">Fica a par de tudo · Entrar no canal</a><button class="nao" data-pf>Agora não</button>
+<div class="ok"><span>✓ Grátis</span><span>✓ Sem registo</span><span>✓ Sais quando quiseres</span></div></div></div></div>
 <script>{_JS}</script>{_js_cliques()}</body></html>"""
 
 
