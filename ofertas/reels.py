@@ -433,7 +433,9 @@ def _cena_alerta(p):
 def _cena_fim():
     fundo = Image.new("RGB", (W, H), cartao.AMARELO)
     d = ImageDraw.Draw(fundo)
-    for i, (txt, cor) in enumerate((("NÃO PERCAS NADA", cartao.NAVY), ("GRUPO FACEBOOK", cartao.NAVY), ("+ TELEGRAM", cartao.VERMELHO))):
+    c = CTAS[_CTA[0]]
+    for i, (txt, k) in enumerate(c["linhas"]):
+        cor = cartao.VERMELHO if k == "v" else cartao.NAVY
         d.text((W // 2, 380 + i * 115), txt, font=_fonte(84), fill=cor, anchor="mm")
     d.text((W // 2, 1180), "Pechincha PT", font=_fonte(50), fill=cartao.NAVY, anchor="mm")
 
@@ -442,12 +444,31 @@ def _cena_fim():
         dd = ImageDraw.Draw(img)
         b = int(abs(np.sin(t * 5)) * 30)                      # botão a "respirar"
         dd.rounded_rectangle((140 - b // 2, 830 - b // 2, W - 140 + b // 2, 1030 + b // 2), radius=70, fill=cartao.NAVY)
-        dd.text((W // 2, 930), "LINK NOS COMENTÁRIOS", font=_fonte(52), fill=cartao.AMARELO, anchor="mm")
+        dd.text((W // 2, 930), c["botao"], font=_fonte(52), fill=cartao.AMARELO, anchor="mm")
         return img
     return frame
 
 
 # ── montagem ────────────────────────────────────────────────────────
+
+CTAS = {
+    "telegram": {"linhas": (("AS PROMOÇÕES", "n"), ("CHEGAM PRIMEIRO", "n"), ("AO TELEGRAM", "v")), "botao": "LINK NOS COMENTÁRIOS",
+                 "falas": ["As promoções chegam primeiro ao nosso Telegram. Link nos comentários!",
+                           "Entra já no nosso Telegram para não perderes nada. Link nos comentários!"]},
+    "fbgrupo": {"linhas": (("ENTRA NO NOSSO", "n"), ("GRUPO DO", "n"), ("FACEBOOK", "v")), "botao": "LINK NOS COMENTÁRIOS",
+                "falas": ["Entra já no nosso grupo de Facebook para não perderes nada. Link nos comentários!",
+                          "Junta-te ao grupo de Facebook, lá estão todas as pechinchas. Link nos comentários!"]},
+    "seguir": {"linhas": (("SEGUE A PÁGINA", "n"), ("PARA NÃO PERDERES", "n"), ("A PRÓXIMA", "v")), "botao": "CARREGA EM SEGUIR",
+               "falas": ["Segue a página para não perderes a próxima pechincha!",
+                         "Carrega em seguir, amanhã há mais descontos destes!"]},
+}
+_CTA = ["telegram"]
+_LINK_TG = [""]
+
+
+def _link_tg() -> str:
+    return _LINK_TG[0] or config.link_canal
+
 
 FORMATOS = ["top3", "destaque", "abaixo20", "alerta", "adivinha"]
 
@@ -456,9 +477,7 @@ def _cenas(formato: str, itens: list[dict], rnd) -> list:
     global _MASC
     if _MASC is None:
         _MASC = _mascara(900, 900, 50)
-    fim = (_cena_fim(), rnd.choice([
-        "Link nos comentários. Entra já no grupo de Facebook e no Telegram para não perderes nada!",
-        "Os links estão nos comentários. Entra no grupo e no Telegram para não perderes nada!"]))
+    fim = (_cena_fim(), rnd.choice(CTAS[_CTA[0]]["falas"]))
     itens = sorted(itens, key=lambda p: p["desconto"] or 0)
     melhor = itens[-1]
     nome = lambda p: _nome_curto(p["titulo"])
@@ -495,11 +514,12 @@ def _cenas(formato: str, itens: list[dict], rnd) -> list:
     return cenas + [fim]
 
 
-def gerar(itens: list[dict], semente: int | None = None, formato: str = "top3") -> tuple[Path, str]:
+def gerar(itens: list[dict], semente: int | None = None, formato: str = "top3", cta: str = "telegram") -> tuple[Path, str]:
     """Cria o MP4 e devolve (caminho, resumo para a legenda da publicação)."""
     semente = semente if semente is not None else int(time.time())
     rnd = random.Random(semente)
     _DEST[0] = rnd.choice(TEMAS)
+    _CTA[0] = cta if cta in CTAS else "telegram"
     itens = sorted(itens, key=lambda p: p["desconto"] or 0)
     cenas = _cenas(formato, itens, rnd)
     partes, plano = [], []          # plano: (frame_fn, dur, palavras_com_tempos)
@@ -621,13 +641,19 @@ def _facebook(video: bytes, legenda: str) -> str:
     return s["video_id"]
 
 
-COMENTARIO = ("🔗 Links para não perderes nada:\n👥 Grupo do Facebook: {g}\n📲 Telegram (as promoções chegam lá primeiro): {t}")
+def _comentario() -> str:
+    c = _CTA[0]
+    if c == "fbgrupo":
+        return f"👥 Entra no nosso grupo do Facebook: {FB_GRUPO}"
+    if c == "seguir":
+        return "🔔 Segue a página Pechincha PT para veres as próximas pechinchas!"
+    return f"📲 As promoções chegam primeiro ao Telegram: {_link_tg()}"
 
 
 def _comentar(obj_id: str, ig: bool = False):
     from .publicador import _graph
     try:
-        _graph("POST", f"{obj_id}/comments", data={"message": COMENTARIO.format(g=FB_GRUPO, t=config.link_canal),
+        _graph("POST", f"{obj_id}/comments", data={"message": _comentario(),
                                                     "access_token": config.fb_page_token})
     except Exception as e:
         log.warning("comentário com links (%s): %s", "ig" if ig else "fb", e)
@@ -671,7 +697,13 @@ def publicar_auto(forcar: bool = False, formato: str | None = None) -> str:
             break
     else:
         return "ainda não há promoções novas suficientes para um Reel"
-    caminho, resumo = gerar(itens, formato=formato)
+    hist0 = json.loads(db.ler_estado("reels_log") or "[]")
+    usados = [h.get("cta") for h in hist0[-9:]]
+    cta = sorted(CTAS, key=lambda c: (usados.count(c), random.random()))[0]
+    caminho, resumo = gerar(itens, formato=formato, cta=cta)
+    rodape = {"telegram": f"📲 As promoções chegam primeiro ao Telegram: {_link_tg()}",
+              "fbgrupo": f"👥 Entra no nosso grupo do Facebook: {FB_GRUPO}",
+              "seguir": "🔔 Segue a página para não perderes a próxima!"}[cta]
     video = caminho.read_bytes()
     titulo = {"top3": f"🔥 {len(itens)} pechinchas de hoje", "destaque": "🔥 A pechincha do momento",
               "abaixo20": "💸 Tudo abaixo de 20 €", "alerta": "🚨 Alerta de desconto louco",
@@ -679,8 +711,7 @@ def publicar_auto(forcar: bool = False, formato: str | None = None) -> str:
     res = {}
     if config.tem_facebook and "facebook" in config.redes:
         try:
-            res["facebook_id"] = _facebook(video, f"{titulo}\n\n{resumo}\n\n👥 Junta-te ao grupo: {FB_GRUPO}\n"
-                                                  f"📲 Chegam primeiro ao Telegram: {config.link_canal}\n\n{TAGS}")
+            res["facebook_id"] = _facebook(video, f"{titulo}\n\n{resumo}\n\n{rodape}\n\n{TAGS}")
             res["facebook"] = "ok"
             time.sleep(20)
             _comentar(res["facebook_id"])
@@ -689,8 +720,7 @@ def publicar_auto(forcar: bool = False, formato: str | None = None) -> str:
             db.registar_erro("facebook", f"reel: {e}")
     if config.tem_instagram and "instagram" in config.redes:
         try:
-            res["instagram_id"] = _instagram(video, f"{titulo}\n\n{resumo}\n\n📲 As promoções chegam primeiro ao nosso "
-                                                    f"Telegram e grupo do Facebook — links nos comentários!\n\n{TAGS}")
+            res["instagram_id"] = _instagram(video, f"{titulo}\n\n{resumo}\n\n" + {"telegram": "📲 As promoções chegam primeiro ao nosso Telegram — link no perfil!", "fbgrupo": "👥 Entra no nosso grupo do Facebook — link no perfil!", "seguir": "🔔 Segue para não perderes a próxima pechincha!"}[cta] + f"\n\n{TAGS}")
             res["instagram"] = "ok"
             _comentar(res["instagram_id"], ig=True)
         except Exception as e:
@@ -701,6 +731,6 @@ def publicar_auto(forcar: bool = False, formato: str | None = None) -> str:
         feitas = [x for x in (db.ler_estado("reels_uids") or "").split(",") if x]
         db.gravar_estado("reels_uids", ",".join((feitas + [p["uid"] for p in itens])[-80:]))
         hist = json.loads(db.ler_estado("reels_log") or "[]")
-        hist.append({"quando": agora().strftime("%d/%m %H:%M"), "formato": formato, **res})
+        hist.append({"quando": agora().strftime("%d/%m %H:%M"), "formato": formato, "cta": cta, **res})
         db.gravar_estado("reels_log", json.dumps(hist[-200:]))
-    return f"Reel ({formato}): " + json.dumps({k: v for k, v in res.items() if not k.endswith("_id")}, ensure_ascii=False)
+    return f"Reel ({formato}, {cta}): " + json.dumps({k: v for k, v in res.items() if not k.endswith("_id")}, ensure_ascii=False)

@@ -478,7 +478,13 @@ async def job_kit_story(ctx: ContextTypes.DEFAULT_TYPE):
 async def job_reel(ctx: ContextTypes.DEFAULT_TYPE):
     if config.pausado:
         return
-    from . import reels
+    from . import reels, convites
+    try:
+        if not convites.link_de("Reels"):
+            await convites.criar(ctx.bot, "Reels")
+        reels._LINK_TG[0] = convites.link_de("Reels")
+    except Exception as e:
+        log.warning("link Reels: %s", e)
     try:
         log.info("%s", await asyncio.to_thread(reels.publicar_auto))
     except Exception as e:
